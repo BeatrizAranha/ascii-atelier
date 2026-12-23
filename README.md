@@ -17,6 +17,8 @@ No `index.html`:
 - `LETTERS`, `FRAMES`, `CRITTERS`: letras, enfeites e bichinhos da aba de texto.
 - `SUPPORT`: dados de apoio, vazio por padrão. Tudo nele fica público.
 
+Novidades em [CHANGELOG.md](CHANGELOG.md).
+
 ## Créditos
 
 Fonte Courier Prime, sob a licença SIL OFL 1.1 (`OFL-CourierPrime.txt`).
