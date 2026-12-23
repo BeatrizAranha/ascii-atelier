@@ -6,12 +6,15 @@ Gerador de desenhos e cartões com emoticons para comentários da Steam. Um úni
 
 Abra `index.html` no navegador, carregue seus emoticons, escolha uma ideia ou um molde e copie o comentário.
 
+A aba **Só texto e símbolos** (`#texto`) dispensa emoticons: letras Unicode, enfeites, bichinhos e desenhos em braille.
+
 ## Personalizar
 
 No `index.html`:
 
 - `TEMPLATES`: moldes em matrizes de `1` (preenchido) e `0` (vazio).
 - `IDEAS`: mensagens prontas. `{1}` e `{2}` são emoticons; `{arte}` é o desenho.
+- `LETTERS`, `FRAMES`, `CRITTERS`: letras, enfeites e bichinhos da aba de texto.
 - `SUPPORT`: dados de apoio, vazio por padrão. Tudo nele fica público.
 
 ## Créditos
