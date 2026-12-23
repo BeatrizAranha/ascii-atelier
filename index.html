@@ -103,6 +103,11 @@
   #preview i { display: inline-block; height: 18px; vertical-align: middle; width: 1ch; }
   #preview i.on { width: 2ch; background: var(--accent); box-shadow: inset 0 0 0 1px var(--field); }
   #preview i.b { background: var(--second); }
+  #preview i img { display: none; width: 18px; height: 18px; }
+  #preview i.ready { background: none; box-shadow: none; }
+  #preview i.ready img { display: block; }
+  .chip img, .slots img { width: 18px; height: 18px; margin-right: 6px; vertical-align: middle; }
+  .warn:empty { display: none; }
   #preview.empty i.on { background: none; box-shadow: inset 0 0 0 1px var(--muted); }
   #preview .art { width: max-content; white-space: nowrap; }
   #preview .art div { min-height: 20px; }
@@ -320,6 +325,7 @@
     <h2>Prévia do comentário</h2>
     <div class="comment" tabindex="0" aria-label="Prévia do comentário"><div id="preview"></div></div>
     <p id="hint" class="note"></p>
+    <p id="imageNote" class="warn" role="status"></p>
     <div class="codeBox">
       <label for="code">Texto que será copiado</label>
       <textarea id="code" readonly spellcheck="false"></textarea>
@@ -338,7 +344,7 @@
   </section>
 
 </main>
-<footer><div class="divider"><svg class="px bow" viewBox="0 0 37 25" shape-rendering="crispEdges" aria-hidden="true"><path class="m" d="M6 7h2v1h-2zM29 7h2v1h-2zM8 8h2v1h-2zM27 8h2v1h-2zM10 9h2v1h-2zM25 9h2v1h-2zM12 10h2v1h-2zM23 10h2v1h-2z"/><path class="l" d="M3 1h4v1h-4zM30 1h4v1h-4zM2 2h1v1h-1zM7 2h3v1h-3zM27 2h3v1h-3zM34 2h1v1h-1zM2 3h1v1h-1zM10 3h1v1h-1zM26 3h1v1h-1zM34 3h1v1h-1zM1 4h1v1h-1zM11 4h1v1h-1zM25 4h1v1h-1zM35 4h1v1h-1zM1 5h1v1h-1zM12 5h1v1h-1zM24 5h1v1h-1zM35 5h1v1h-1zM1 6h1v1h-1zM13 6h1v1h-1zM23 6h1v1h-1zM35 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM16 7h5v1h-5zM22 7h1v1h-1zM35 7h1v1h-1zM1 8h1v1h-1zM15 8h2v1h-2zM20 8h2v1h-2zM35 8h1v1h-1zM2 9h1v1h-1zM16 9h1v1h-1zM20 9h1v1h-1zM34 9h1v1h-1zM2 10h1v1h-1zM16 10h1v1h-1zM20 10h1v1h-1zM34 10h1v1h-1zM2 11h1v1h-1zM15 11h2v1h-2zM20 11h2v1h-2zM34 11h1v1h-1zM2 12h1v1h-1zM11 12h4v1h-4zM16 12h1v1h-1zM20 12h1v1h-1zM22 12h4v1h-4zM34 12h1v1h-1zM3 13h2v1h-2zM7 13h4v1h-4zM15 13h7v1h-7zM26 13h4v1h-4zM32 13h2v1h-2zM5 14h2v1h-2zM14 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM30 14h2v1h-2zM13 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM13 16h1v1h-1zM16 16h1v1h-1zM20 16h1v1h-1zM23 16h1v1h-1zM12 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM11 18h1v1h-1zM15 18h1v1h-1zM21 18h1v1h-1zM25 18h1v1h-1zM10 19h1v1h-1zM15 19h1v1h-1zM21 19h1v1h-1zM26 19h1v1h-1zM10 20h1v1h-1zM14 20h1v1h-1zM22 20h1v1h-1zM26 20h1v1h-1zM9 21h1v1h-1zM14 21h1v1h-1zM22 21h1v1h-1zM27 21h1v1h-1zM8 22h1v1h-1zM13 22h1v1h-1zM23 22h1v1h-1zM28 22h1v1h-1zM8 23h1v1h-1zM11 23h3v1h-3zM23 23h3v1h-3zM28 23h1v1h-1zM7 24h4v1h-4zM26 24h4v1h-4z"/></svg></div>Projeto independente, sem vínculo com a Valve. Steam é marca da Valve Corporation. Seus emoticons ficam salvos só neste navegador.</footer>
+<footer><div class="divider"><svg class="px bow" viewBox="0 0 37 25" shape-rendering="crispEdges" aria-hidden="true"><path class="m" d="M6 7h2v1h-2zM29 7h2v1h-2zM8 8h2v1h-2zM27 8h2v1h-2zM10 9h2v1h-2zM25 9h2v1h-2zM12 10h2v1h-2zM23 10h2v1h-2z"/><path class="l" d="M3 1h4v1h-4zM30 1h4v1h-4zM2 2h1v1h-1zM7 2h3v1h-3zM27 2h3v1h-3zM34 2h1v1h-1zM2 3h1v1h-1zM10 3h1v1h-1zM26 3h1v1h-1zM34 3h1v1h-1zM1 4h1v1h-1zM11 4h1v1h-1zM25 4h1v1h-1zM35 4h1v1h-1zM1 5h1v1h-1zM12 5h1v1h-1zM24 5h1v1h-1zM35 5h1v1h-1zM1 6h1v1h-1zM13 6h1v1h-1zM23 6h1v1h-1zM35 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM16 7h5v1h-5zM22 7h1v1h-1zM35 7h1v1h-1zM1 8h1v1h-1zM15 8h2v1h-2zM20 8h2v1h-2zM35 8h1v1h-1zM2 9h1v1h-1zM16 9h1v1h-1zM20 9h1v1h-1zM34 9h1v1h-1zM2 10h1v1h-1zM16 10h1v1h-1zM20 10h1v1h-1zM34 10h1v1h-1zM2 11h1v1h-1zM15 11h2v1h-2zM20 11h2v1h-2zM34 11h1v1h-1zM2 12h1v1h-1zM11 12h4v1h-4zM16 12h1v1h-1zM20 12h1v1h-1zM22 12h4v1h-4zM34 12h1v1h-1zM3 13h2v1h-2zM7 13h4v1h-4zM15 13h7v1h-7zM26 13h4v1h-4zM32 13h2v1h-2zM5 14h2v1h-2zM14 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM30 14h2v1h-2zM13 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM13 16h1v1h-1zM16 16h1v1h-1zM20 16h1v1h-1zM23 16h1v1h-1zM12 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM11 18h1v1h-1zM15 18h1v1h-1zM21 18h1v1h-1zM25 18h1v1h-1zM10 19h1v1h-1zM15 19h1v1h-1zM21 19h1v1h-1zM26 19h1v1h-1zM10 20h1v1h-1zM14 20h1v1h-1zM22 20h1v1h-1zM26 20h1v1h-1zM9 21h1v1h-1zM14 21h1v1h-1zM22 21h1v1h-1zM27 21h1v1h-1zM8 22h1v1h-1zM13 22h1v1h-1zM23 22h1v1h-1zM28 22h1v1h-1zM8 23h1v1h-1zM11 23h3v1h-3zM23 23h3v1h-3zM28 23h1v1h-1zM7 24h4v1h-4zM26 24h4v1h-4z"/></svg></div>Projeto independente, sem vínculo com a Valve, dona da marca Steam. Sua coleção fica só neste navegador; as imagens vêm da Steam.</footer>
 
 <script>
 "use strict";
@@ -799,6 +805,7 @@ function renderCollection() {
       slots[active] = code;
       setState({ slots });
     }, state.slots[active] === code);
+    if (imageStatus.get(code) !== false) pick.prepend(emoteImage(code, undefined, true));
     const remove = button("×", () => {
       const emotes = state.emotes.filter(e => e !== code);
       setState({ emotes, slots: state.slots.map(s => s === code ? emotes[0] || "" : s) });
@@ -816,15 +823,52 @@ function renderCollection() {
     const label = document.createElement("small");
     label.textContent = two ? names[slot] : "Emoticon";
     element.dataset.slot = slot;
-    element.append(label, state.slots[slot] || "nenhum");
+    element.append(label);
+    if (state.slots[slot] && imageStatus.get(state.slots[slot]) !== false) element.append(emoteImage(state.slots[slot]));
+    element.append(state.slots[slot] || "nenhum");
     return element;
   }));
 }
 
-function emoteMark(slot) {
+/* Imagens públicas da Steam, pelo nome do emoticon. Guarda o resultado para não piscar ao redesenhar. */
+const IMAGE_BASE = "https://community.steamstatic.com/economy";
+const imageStatus = new Map(); // código -> true (carregou) ou false (falhou)
+
+function emoteImage(code, onLoad = () => {}, lazy = false) {
+  const image = document.createElement("img");
+  const name = encodeURIComponent(code.slice(1, -1));
+  const known = imageStatus.has(code);
+  image.alt = "";
+  image.width = image.height = 18;
+  image.decoding = known ? "sync" : "async";
+  image.referrerPolicy = "no-referrer";
+  if (lazy) image.loading = "lazy";
+  image.addEventListener("load", () => { imageStatus.set(code, true); onLoad(); });
+  image.addEventListener("error", () => {
+    imageStatus.set(code, false);
+    image.remove();
+    if (!known) showMissingImages();
+  });
+  image.srcset = `${IMAGE_BASE}/emoticonlarge/${name} 2x`;
+  image.src = `${IMAGE_BASE}/emoticon/${name}`;
+  return image;
+}
+
+/* Quadrado colorido que dá lugar à imagem assim que ela carrega. */
+function emoteMark(slot, code = state.slots[slot]) {
   const mark = document.createElement("i");
   mark.className = slot ? "on b" : "on";
+  if (!code || imageStatus.get(code) === false) return mark;
+  mark.title = code;
+  mark.classList.toggle("ready", imageStatus.get(code) === true);
+  mark.append(emoteImage(code, () => mark.classList.add("ready")));
   return mark;
+}
+
+function showMissingImages() {
+  const missing = [...new Set(output.match(/:[^:\s]+:/g) || [])].filter(code => imageStatus.get(code) === false);
+  $("imageNote").textContent = missing.length
+    ? `Sem imagem: ${missing.join(" ")}. Confira o nome ou sua conexão.` : "";
 }
 
 function artBlock(lines) {
@@ -851,7 +895,7 @@ function toElements(nodes, lines) {
     if (node.token === "arte") return [artBlock(lines)];
     if (node.token) return [emoteMark(Number(node.token) - 1)];
     if (node.code) return [state.emotes.includes(node.code)
-      ? emoteMark(state.slots[1] === node.code && state.slots[0] !== node.code ? 1 : 0)
+      ? emoteMark(state.slots[1] === node.code && state.slots[0] !== node.code ? 1 : 0, node.code)
       : document.createTextNode(node.code)];
     if (node.tag === "hr") return [document.createElement("hr")];
     const element = document.createElement(TAGS[node.tag]);
@@ -945,7 +989,7 @@ function render() {
   $("hint").textContent = !template ? "Escreva uma mensagem ou escolha uma ideia."
     : needsEmote && !state.slots[0] ? "Carregue ou digite um emoticon para gerar o comentário."
     : hasArt && !matrix.length ? "Digite um texto com letras ou números."
-    : "Aproximação: na Steam, os quadrados viram emoticons e as fontes mudam.";
+    : "Aproximação: as fontes e a largura dos espaços podem mudar na Steam.";
 
   output = ready ? compose(template, lines, state.slots) : "";
   $("code").value = output;
@@ -964,6 +1008,7 @@ function render() {
       ? `Pode ser recusado: a Steam parece contar bytes, e cada invisível ocupa 3. ${tip}` : "";
   $("copy").disabled = $("download").disabled = !ready;
   $("status").textContent = "";
+  showMissingImages();
 }
 
 /* Junta códigos à coleção e devolve quantos eram novos. */
