@@ -2,6 +2,7 @@
 
 ## ⋆｡°✩ v2.1 · 23/12/2026 ✩°｡⋆
 
+- Seletor de idioma: português e inglês
 - Banner novo no topo do site
 - Ponteiro em pixel art com rastro de glitter ✦ ⋆ ♡
 

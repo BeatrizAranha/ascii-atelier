@@ -2,6 +2,8 @@
 
 Gerador de desenhos e cartões com emoticons para comentários da Steam. Um arquivo HTML e o banner (`hero.webp`), sem servidor, bibliotecas ou login. A prévia carrega as imagens dos emoticons da Steam; sem internet, mostra quadrados.
 
+**English:** a free generator of emote art and Unicode text for Steam comments. Open it with [`?lang=en`](https://beatrizaranha.github.io/ascii-atelier/?lang=en).
+
 ## Usar
 
 Abra `index.html` no navegador, carregue seus emoticons, escolha uma ideia ou um molde e copie o comentário.
@@ -15,6 +17,7 @@ No `index.html`:
 - `TEMPLATES`: moldes em matrizes de `1` (preenchido) e `0` (vazio).
 - `IDEAS`: mensagens prontas. `{1}` e `{2}` são emoticons; `{arte}` é o desenho.
 - `LETTERS`, `FRAMES`, `CRITTERS`: letras, enfeites e bichinhos da aba de texto.
+- `ENGLISH`: traduções para o inglês, com o texto em português como chave.
 - `SUPPORT`: dados de apoio, vazio por padrão. Tudo nele fica público.
 
 Novidades em [CHANGELOG.md](CHANGELOG.md).

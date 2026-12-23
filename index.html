@@ -37,7 +37,11 @@
   .px { display: block; height: auto; }
   .px .d { fill: #3a292e; } .px .m { fill: #8e6c73; } .px .l { fill: var(--accent); }
   h1 { margin: 0; }
-  .intro { margin: 0; padding: 12px 20px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
+  .strip { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 10px 16px; border-top: 1px solid var(--line); }
+  .intro { margin: 0; color: var(--muted); }
+  .langs { flex: none; flex-wrap: nowrap; gap: 0; }
+  .langs button { padding: 4px 10px; font-size: 14px; }
+  .langs button + button { margin-left: -1px; }
   .bow { width: 56px; }
 
   .view { display: grid; grid-template-columns: 430px minmax(0, 1fr); gap: 20px; }
@@ -168,6 +172,7 @@
   @media (max-width: 860px) {
     .view { grid-template-columns: minmax(0, 1fr); }
     /* No celular, mostra o título e a personagem em vez de encolher o banner inteiro. */
+    .strip { flex-direction: column; text-align: center; }
     .hero img { aspect-ratio: 800 / 354; object-fit: cover; object-position: left; }
     .stats { margin-left: 0; }
   }
@@ -176,7 +181,13 @@
 <body>
 <header class="hero">
   <h1><img src="hero.webp" width="1164" height="354" alt="ASCII Atelier: create, express, share"></h1>
-  <p class="intro">Crie desenhos e cartões para comentários da Steam, com seus emoticons ou só com símbolos. <a id="supportLink" href="#card-support" hidden>Apoiar o projeto</a></p>
+  <div class="strip">
+    <p class="intro">Crie desenhos e cartões para comentários da Steam, com seus emoticons ou só com símbolos. <a id="supportLink" href="#card-support" hidden>Apoiar o projeto</a></p>
+    <div id="langs" class="options langs" role="group" aria-label="Idioma">
+      <button type="button" lang="pt-BR">PT-BR</button>
+      <button type="button" lang="en">English</button>
+    </div>
+  </div>
 </header>
 <main>
   <div id="views" class="views" role="tablist" aria-label="Tipo de gerador">
@@ -425,6 +436,254 @@
 <script>
 "use strict";
 
+/* ---------- Idiomas ---------- */
+
+/* O português é a chave; para mudar uma frase, altere o original e a chave aqui.
+   {0} e {1} recebem valores. */
+const ENGLISH = {
+  "Crie desenhos e cartões para comentários da Steam, com seus emoticons ou só com símbolos.": "Create drawings and cards for Steam comments, with your emoticons or just symbols.",
+  "Apoiar o projeto": "Support the project",
+  "✦ Com emoticons": "✦ With emoticons",
+  "⋆ Só texto e símbolos": "⋆ Text and symbols only",
+  "Meus emoticons": "My emoticons",
+  "Seu SteamID64 ou link do perfil": "Your SteamID64 or profile link",
+  "Carregar": "Load",
+  "Abrir meu inventário": "Open my inventory",
+  "Na página de texto que abrir, use": "On the text page that opens, press",
+  "e": "and",
+  "Volte aqui e importe.": "Come back here and import.",
+  "Importar o que copiei": "Import what I copied",
+  "O botão não funcionou?": "Button not working?",
+  "Cole aqui com Ctrl+V": "Paste here with Ctrl+V",
+  "Ou escolha a página salva (.json)": "Or choose the saved page (.json)",
+  "São os 17 números em Detalhes da conta, na Steam. Nenhum login é pedido.": "It is the 17-digit number under Account details on Steam. No login needed.",
+  "Digitar os códigos": "Type the codes",
+  "Separados por espaço, vírgula ou linha": "Separated by space, comma or line",
+  "Adicionar": "Add",
+  "Maiúsculas e minúsculas precisam ser iguais às do inventário.": "Upper and lower case must match your inventory.",
+  "Buscar na coleção (": "Search collection (",
+  "Mensagem e ideias": "Message and ideas",
+  "Ideia pronta": "Ready-made idea",
+  "Escolha uma ideia…": "Choose an idea…",
+  "Desfazer": "Undo",
+  "Mensagem": "Message",
+  "viram seus emoticons.": "become your emoticons.",
+  "marca onde entra o desenho.": "marks where the drawing goes.",
+  "Desenho": "Drawing",
+  "Abaixo da mensagem": "Below the message",
+  "Acima da mensagem": "Above the message",
+  "Sem desenho": "No drawing",
+  "Molde": "Shape",
+  "Texto do desenho": "Drawing text",
+  "Tamanho": "Size",
+  "Preenchimento": "Fill",
+  "Um emoticon": "One emoticon",
+  "Contorno e miolo": "Outline and inside",
+  "Linhas alternadas": "Alternating rows",
+  "Xadrez": "Checkerboard",
+  "Com dois emoticons, escolha cada um no cartão Meus emoticons.": "With two emoticons, pick each one in the My emoticons card.",
+  "Espaçamento": "Spacing",
+  "Entre colunas": "Between columns",
+  "Nenhum": "None",
+  "1 invisível": "1 blank",
+  "2 invisíveis": "2 blanks",
+  "3 invisíveis": "3 blanks",
+  "Entre linhas": "Between rows",
+  "1 linha vazia": "1 empty row",
+  "2 linhas vazias": "2 empty rows",
+  "Invisíveis por pixel vazio": "Blanks per empty pixel",
+  "2 (recomendado)": "2 (recommended)",
+  "Mude só se o desenho ficar torto na Steam. A largura varia conforme a fonte de quem lê.": "Change this only if the drawing looks crooked on Steam. Width depends on the reader's font.",
+  "Cortar invisíveis no fim das linhas": "Trim blanks at the end of rows",
+  "Apoie o projeto": "Support the project",
+  "O gerador é gratuito. A contribuição é voluntária e não libera nenhum recurso.": "The generator is free. Contributions are voluntary and unlock nothing.",
+  "Copiar código Pix": "Copy Pix code",
+  "Presentes são enviados pela própria Steam. Este site não pede seu login.": "Gifts are sent through Steam itself. This site never asks for your login.",
+  "Prévia do comentário": "Comment preview",
+  "Texto que será copiado": "Text to be copied",
+  "Copiar comentário": "Copy comment",
+  "Baixar TXT": "Download TXT",
+  "Caracteres:": "Characters:",
+  "Texto e letras": "Text and fonts",
+  "Seu texto": "Your text",
+  "Letra": "Font",
+  "Efeito nas letras": "Letter effect",
+  "Estrelas e molduras": "Stars and frames",
+  "Enfeite em volta do texto": "Decoration around the text",
+  "Desenho em símbolos": "Symbol drawing",
+  "Traço": "Style",
+  "Céu estrelado em volta": "Starry sky around it",
+  "Posição": "Position",
+  "Abaixo do texto": "Below the text",
+  "Acima do texto": "Above the text",
+  "Bichinhos e carinhas": "Critters and faces",
+  "Vai no fim do comentário": "Goes at the end of the comment",
+  "Não precisa de emoticon. Alguns aparelhos podem mostrar um quadrado no lugar de letras mais raras.": "No emoticons needed. Some devices may show a box instead of rarer letters.",
+  "✧ Surpresa": "✧ Surprise me",
+  "Projeto independente, sem vínculo com a Valve, dona da marca Steam. Sua coleção fica só neste navegador; as imagens vêm da Steam.": "Independent project, not affiliated with Valve, owner of the Steam trademark. Your collection stays in this browser; images come from Steam.",
+  "Tipo de gerador": "Generator type",
+  ":codigo_do_emoticon:": ":emoticon_code:",
+  "Formatação da Steam": "Steam formatting",
+  "QR Code do Pix": "Pix QR code",
+  "Idioma": "Language",
+  "Coração": "Heart",
+  "Estrela": "Star",
+  "Ursinho": "Bear",
+  "Flor": "Flower",
+  "Coelho": "Bunny",
+  "Texto em ASCII": "ASCII text",
+  "Cartão": "Card",
+  "Assinatura": "Signature",
+  "Aniversário": "Birthday",
+  "Boas festas": "Happy holidays",
+  "Surpresa": "Surprise",
+  "Moldura": "Frame",
+  "Estrelinhas": "Little stars",
+  "Boa noite": "Good night",
+  "Ficha": "Player card",
+  "Obrigado": "Thank you",
+  "Segredo": "Secret",
+  "Minimalista": "Minimal",
+  "Negrito": "Bold",
+  "Itálico": "Italic",
+  "Sublinhado": "Underline",
+  "Riscado": "Strikethrough",
+  "Título grande": "Large heading",
+  "Título médio": "Medium heading",
+  "Título pequeno": "Small heading",
+  "Texto escondido": "Hidden text",
+  "Linha": "Line",
+  "Linha divisória": "Divider line",
+  "Inserir emoticon": "Insert emoticon",
+  "Inserir desenho": "Insert drawing",
+  "Pequeno": "Small",
+  "Médio": "Medium",
+  "Grande": "Large",
+  "Falta fechar {0}": "{0} is not closed",
+  "{0} sobrando ou fora de ordem": "{0} is extra or out of order",
+  "Isto não parece um inventário completo. Selecione tudo com Ctrl+A antes de copiar.": "This does not look like a full inventory. Select everything with Ctrl+A before copying.",
+  "Remover {0}": "Remove {0}",
+  "Contorno ou {1}": "Outline or {1}",
+  "Miolo ou {2}": "Inside or {2}",
+  "Escolha a parte e clique em um emoticon da coleção": "Choose a part, then click an emoticon in your collection",
+  "Emoticon em uso (clique em outro na coleção)": "Emoticon in use (click another to change)",
+  "nenhum": "none",
+  "Sem imagem: {0}. Confira o nome ou sua conexão.": "No image: {0}. Check the name or your connection.",
+  "Não consta na ajuda para comentários de perfil: {0}": "Not listed in the help for profile comments: {0}",
+  "Fora da sua coleção: {0}": "Not in your collection: {0}",
+  "Com desenho": "With drawing",
+  "Só texto": "Text only",
+  "Sem desenho para: {0}": "No drawing for: {0}",
+  "Escreva uma mensagem ou escolha uma ideia.": "Write a message or choose an idea.",
+  "Carregue ou digite um emoticon para gerar o comentário.": "Load or type an emoticon to create the comment.",
+  "Digite um texto com letras ou números.": "Type some text with letters or numbers.",
+  "Aproximação: as fontes e a largura dos espaços podem mudar na Steam.": "Approximate: fonts and blank widths may differ on Steam.",
+  "Encurte a mensagem.": "Shorten the message.",
+  "Use um desenho menor ou emoticons de nome curto.": "Use a smaller drawing or emoticons with short names.",
+  "Use um desenho menor, emoticons de nome curto ou corte os invisíveis no fim das linhas.": "Use a smaller drawing, emoticons with short names, or trim blanks at the end of rows.",
+  "Passou do limite de {0} caracteres dos comentários.": "Over the {0}-character limit for comments.",
+  "Pode ser recusado: a Steam parece contar bytes, e cada invisível ocupa 3.": "May be rejected: Steam seems to count bytes, and each blank takes 3.",
+  "{0} emoticon(s) encontrado(s), {1} novo(s).": "{0} emoticon(s) found, {1} new.",
+  "Nenhum emoticon nesta parte.": "No emoticons in this part.",
+  "Abrir a próxima parte": "Open the next part",
+  "Seu inventário tem mais itens: abra a próxima parte e repita.": "Your inventory has more items: open the next part and repeat.",
+  "Importação concluída.": "Import finished.",
+  "Este navegador não permitiu salvar a coleção.": "This browser did not allow saving the collection.",
+  "Use os 17 números do SteamID64. Links com nome personalizado (/id/) não servem.": "Use the 17-digit SteamID64. Custom name links (/id/) will not work.",
+  "Se a página abrir vazia, entre na Steam nesse navegador ou deixe o inventário público.": "If the page opens empty, sign in to Steam in this browser or make your inventory public.",
+  "O navegador não liberou a área de transferência. Cole no campo abaixo do botão.": "The browser blocked clipboard access. Paste into the field below the button.",
+  "{0} adicionado(s).": "{0} added.",
+  "Nenhum código novo.": "No new codes.",
+  "Código inválido: {0}": "Invalid code: {0}",
+  "Copiado.": "Copied.",
+  "Não foi possível copiar. Use Baixar TXT.": "Could not copy. Use Download TXT.",
+  "Arquivo baixado.": "File downloaded.",
+  "Outro valor": "Other amount",
+  "Confira o nome de quem recebe antes de confirmar.": "Check the recipient's name before confirming.",
+  "Copiado. No aplicativo do banco, use Pix Copia e Cola.": "Copied. In your bank app, use Pix Copia e Cola.",
+  "Copie manualmente: {0}": "Copy manually: {0}",
+  "Presentear um jogo da lista de desejos": "Gift a game from the wishlist",
+  "Ver perfil e adicionar como amigo": "View profile and add as friend",
+  "Doar cartas ou emoticons": "Donate cards or emoticons",
+  "Cursiva": "Script",
+  "Gótica": "Gothic",
+  "Vazada": "Hollow",
+  "Moderna": "Modern",
+  "Máquina": "Typewriter",
+  "Larga": "Wide",
+  "Miudinha": "Tiny",
+  "Bolinha": "Bubble",
+  "Quadrada": "Square",
+  "Virada": "Flipped",
+  "aLtErNaDo": "aLtErNaTiNg",
+  "E s p a ç a d o": "S p a c e d",
+  "Estrela entre palavras": "Star between words",
+  "Coração entre palavras": "Heart between words",
+  "Poeira de estrelas": "Stardust",
+  "Brilhos": "Sparkles",
+  "Corações": "Hearts",
+  "Lua": "Moon",
+  "Realeza": "Royal",
+  "Setinha": "Little arrow",
+  "Linhas": "Lines",
+  "Estrelas penduradas": "Hanging stars",
+  "Noite": "Night",
+  "Pontinhos ⣿ (menor)": "Dots ⣿ (smallest)",
+  "Blocos ⣿": "Blocks ⣿",
+  "Estrelas ★☆": "Stars ★☆",
+  "Corações ♥♡": "Hearts ♥♡",
+  "Bolinhas ●○": "Circles ●○",
+  "Quadrados ■□": "Squares ■□",
+  "Losangos ◆◇": "Diamonds ◆◇",
+  "oi, passando pra deixar carinho": "hey, just leaving some love",
+  "Gatinho ASCII": "ASCII cat",
+  "Coelhinho ASCII": "ASCII bunny",
+  "Pode ser recusado: a Steam parece contar bytes, e letras especiais gastam mais. Use um desenho menor ou menos texto.": "May be rejected: Steam seems to count bytes, and special letters use more. Try a smaller drawing or less text.",
+  "ASCII Atelier: gerador de emote art para a Steam": "ASCII Atelier: Steam emote art generator"
+};
+
+const LANG_STORE = "steam-emote-art-lang";
+const LANG = (() => {
+  const known = value => ["pt", "en"].includes(value) ? value : "";
+  let saved = "";
+  try { saved = localStorage.getItem(LANG_STORE); } catch { /* sem preferência salva */ }
+  const wanted = known(new URLSearchParams(location.search).get("lang")) || known(saved);
+  return wanted || (navigator.language.toLowerCase().startsWith("pt") ? "pt" : "en");
+})();
+
+function t(text, ...values) {
+  const phrase = LANG === "en" ? ENGLISH[text] ?? text : text;
+  return values.reduce((result, value, i) => result.replace(`{${i}}`, () => value), phrase);
+}
+
+/* Traduz o que já está no HTML; o restante passa por t() ao ser criado. */
+function translatePage() {
+  document.documentElement.lang = LANG === "en" ? "en" : "pt-BR";
+  for (const option of document.querySelectorAll("#langs button")) {
+    option.setAttribute("aria-pressed", option.lang.startsWith(LANG));
+    option.addEventListener("click", () => {
+      const choice = option.lang.slice(0, 2);
+      try { localStorage.setItem(LANG_STORE, choice); } catch { /* o endereço guarda a escolha */ }
+      const url = new URL(location.href);
+      url.searchParams.set("lang", choice);
+      location.replace(url);
+    });
+  }
+  if (LANG === "pt") return;
+  document.title = t(document.title);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT,
+    node => node.parentElement.closest("script, svg, #langs") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const text = node.data.trim().replace(/\s+/g, " ");
+    if (Object.hasOwn(ENGLISH, text)) node.data = node.data.replace(node.data.trim(), () => ENGLISH[text]);
+  }
+  for (const name of ["aria-label", "placeholder"]) {
+    for (const element of document.querySelectorAll(`[${name}]`)) element.setAttribute(name, t(element.getAttribute(name)));
+  }
+}
+translatePage();
+
 /* ===== CONFIGURE AQUI SUAS DOAÇÕES =====
    Tudo neste bloco fica público. Use uma chave Pix ALEATÓRIA, nunca CPF ou telefone.
    Deixe vazio o que não quiser mostrar. */
@@ -446,7 +705,7 @@ const STORE = "steam-emote-art";
    O tamanho Grande é o Pequeno ampliado 2x. */
 const TEMPLATES = {
   heart: {
-    name: "Coração",
+    name: t("Coração"),
     small: ["0011001100", "0111111110", "1111111111", "0111111110", "0011111100", "0001111000", "0000110000"],
     medium: [
       "0011100011100",
@@ -462,7 +721,7 @@ const TEMPLATES = {
       "0000001000000"]
   },
   star: {
-    name: "Estrela",
+    name: t("Estrela"),
     small: [
       "00000100000",
       "00001110000",
@@ -488,7 +747,7 @@ const TEMPLATES = {
       "011000000000110"]
   },
   bear: {
-    name: "Ursinho",
+    name: t("Ursinho"),
     small: [
       "01100000110",
       "11110001111",
@@ -514,7 +773,7 @@ const TEMPLATES = {
       "0001111111000"]
   },
   flower: {
-    name: "Flor",
+    name: t("Flor"),
     small: [
       "001101100",
       "011111110",
@@ -542,7 +801,7 @@ const TEMPLATES = {
       "0000001000000"]
   },
   rabbit: {
-    name: "Coelho",
+    name: t("Coelho"),
     small: [
       "011000110",
       "011000110",
@@ -570,7 +829,7 @@ const TEMPLATES = {
       "0111111111110",
       "0011111111100"]
   },
-  text: { name: "Texto em ASCII" }
+  text: { name: t("Texto em ASCII") }
 };
 
 /* Letras como matrizes de pixels, com as linhas separadas por barra. */
@@ -607,36 +866,52 @@ const FONTS = {
   }
 };
 
-/* IDEIAS: {1} e {2} = emoticons escolhidos; {arte} = desenho atual.
+/* IDEIAS: `en` é a versão em inglês; {1} e {2} = emoticons escolhidos; {arte} = desenho atual.
    Use só tags aceitas em comentários de perfil (veja TAGS). */
 const IDEAS = [
-  { name: "Cartão", text: "[h2]✦ passando pra deixar carinho ✦[/h2]\n{arte}\n[i]tenha um dia lindo[/i] {1}" },
-  { name: "+rep", text: "[h1]+rep[/h1]\n{arte}\n[b]joga muito[/b] e [u]é gente boa[/u]" },
-  { name: "Assinatura", text: "{arte}\n[hr][/hr]\n[i]deixado com carinho[/i] ♡" },
-  { name: "Aniversário", text: "[h1]✧ Feliz aniversário! ✧[/h1]\n{arte}\n[b]Muita saúde, paz e drops raros[/b] {1}{2}{1}" },
-  { name: "Boas festas", text: "[h1]❄ Boas festas! ❄[/h1]\n{arte}\n[i]que o novo ano venha leve[/i] {1}" },
-  { name: "Surpresa", text: "[b]Passe o mouse aqui embaixo[/b]\n[spoiler]você é incrível ♡[/spoiler]\n{arte}" },
-  { name: "Moldura", text: "{1}{2}{1}{2}{1}{2}{1}{2}{1}\n[b]perfil lindo demais[/b]\n{1}{2}{1}{2}{1}{2}{1}{2}{1}" },
-  { name: "Estrelinhas", text: "⋆｡°✩ [i]boa sorte nos drops[/i] ✩°｡⋆" },
-  { name: "Plot twist", text: "[strike]inimigo no jogo[/strike]\n[b]amigo na vida[/b] {1}" },
-  { name: "Boa noite", text: "[h3]☾ boa noite ☾[/h3]\n[i]descansa, amanhã tem mais partida[/i] {1}" },
-  { name: "Ficha", text: "[h3]{1} ficha do jogador {1}[/h3]\n[b]Mira:[/b] ★★★★☆\n[b]Humor:[/b] ★★★★★\n[b]Paciência:[/b] [strike]★★★★★[/strike] ★☆☆☆☆" },
-  { name: "Obrigado", text: "[h3]♡ obrigado por adicionar ♡[/h3]\n[hr][/hr]\n[u]bora jogar qualquer dia![/u] {1}" },
-  { name: "Segredo", text: "[i]li seu perfil inteiro e concluí:[/i]\n[spoiler]bom gosto confirmado[/spoiler] {1}" },
-  { name: "Minimalista", text: "─── ･ ｡ﾟ☆: *.☽ .* :☆ﾟ. ───\n[i]só passando[/i]" }
+  { name: t("Cartão"), text: "[h2]✦ passando pra deixar carinho ✦[/h2]\n{arte}\n[i]tenha um dia lindo[/i] {1}",
+    en: "[h2]✦ just leaving some love ✦[/h2]\n{arte}\n[i]have a lovely day[/i] {1}" },
+  { name: "+rep", text: "[h1]+rep[/h1]\n{arte}\n[b]joga muito[/b] e [u]é gente boa[/u]",
+    en: "[h1]+rep[/h1]\n{arte}\n[b]great player[/b] and [u]a lovely person[/u]" },
+  { name: t("Assinatura"), text: "{arte}\n[hr][/hr]\n[i]deixado com carinho[/i] ♡",
+    en: "{arte}\n[hr][/hr]\n[i]left with love[/i] ♡" },
+  { name: t("Aniversário"), text: "[h1]✧ Feliz aniversário! ✧[/h1]\n{arte}\n[b]Muita saúde, paz e drops raros[/b] {1}{2}{1}",
+    en: "[h1]✧ Happy birthday! ✧[/h1]\n{arte}\n[b]Health, peace and rare drops[/b] {1}{2}{1}" },
+  { name: t("Boas festas"), text: "[h1]❄ Boas festas! ❄[/h1]\n{arte}\n[i]que o novo ano venha leve[/i] {1}",
+    en: "[h1]❄ Happy holidays! ❄[/h1]\n{arte}\n[i]may the new year be gentle[/i] {1}" },
+  { name: t("Surpresa"), text: "[b]Passe o mouse aqui embaixo[/b]\n[spoiler]você é incrível ♡[/spoiler]\n{arte}",
+    en: "[b]Hover right below[/b]\n[spoiler]you are amazing ♡[/spoiler]\n{arte}" },
+  { name: t("Moldura"), text: "{1}{2}{1}{2}{1}{2}{1}{2}{1}\n[b]perfil lindo demais[/b]\n{1}{2}{1}{2}{1}{2}{1}{2}{1}",
+    en: "{1}{2}{1}{2}{1}{2}{1}{2}{1}\n[b]what a beautiful profile[/b]\n{1}{2}{1}{2}{1}{2}{1}{2}{1}" },
+  { name: t("Estrelinhas"), text: "⋆｡°✩ [i]boa sorte nos drops[/i] ✩°｡⋆",
+    en: "⋆｡°✩ [i]good luck with your drops[/i] ✩°｡⋆" },
+  { name: "Plot twist", text: "[strike]inimigo no jogo[/strike]\n[b]amigo na vida[/b] {1}",
+    en: "[strike]enemy in game[/strike]\n[b]friend in life[/b] {1}" },
+  { name: t("Boa noite"), text: "[h3]☾ boa noite ☾[/h3]\n[i]descansa, amanhã tem mais partida[/i] {1}",
+    en: "[h3]☾ good night ☾[/h3]\n[i]rest up, more matches tomorrow[/i] {1}" },
+  { name: t("Ficha"), text: "[h3]{1} ficha do jogador {1}[/h3]\n[b]Mira:[/b] ★★★★☆\n[b]Humor:[/b] ★★★★★\n[b]Paciência:[/b] [strike]★★★★★[/strike] ★☆☆☆☆",
+    en: "[h3]{1} player card {1}[/h3]\n[b]Aim:[/b] ★★★★☆\n[b]Mood:[/b] ★★★★★\n[b]Patience:[/b] [strike]★★★★★[/strike] ★☆☆☆☆" },
+  { name: t("Obrigado"), text: "[h3]♡ obrigado por adicionar ♡[/h3]\n[hr][/hr]\n[u]bora jogar qualquer dia![/u] {1}",
+    en: "[h3]♡ thanks for the add ♡[/h3]\n[hr][/hr]\n[u]let's play sometime![/u] {1}" },
+  { name: t("Segredo"), text: "[i]li seu perfil inteiro e concluí:[/i]\n[spoiler]bom gosto confirmado[/spoiler] {1}",
+    en: "[i]I read your whole profile. Verdict:[/i]\n[spoiler]great taste confirmed[/spoiler] {1}" },
+  { name: t("Minimalista"), text: "─── ･ ｡ﾟ☆: *.☽ .* :☆ﾟ. ───\n[i]só passando[/i]",
+    en: "─── ･ ｡ﾟ☆: *.☽ .* :☆ﾟ. ───\n[i]just passing by[/i]" }
 ];
+
+if (LANG === "en") IDEAS.forEach(idea => { idea.text = idea.en; });
 
 /* Tags da ajuda oficial para comentários de perfil e o elemento usado na prévia. */
 const TAGS = { h1: "h3", h2: "h4", h3: "h5", b: "b", i: "em", u: "u", strike: "s", spoiler: "span" };
 const UNSUPPORTED = /\[(?:list|olist|quote|code|table|img|color|size|center|s)(?:=[^\]]*)?\]/gi;
 const TOOLS = [
-  ["B", "b", "", "Negrito"], ["I", "i", "", "Itálico"], ["U", "u", "", "Sublinhado"], ["S", "strike", "", "Riscado"],
-  ["T1", "h1", "", "Título grande"], ["T2", "h2", "", "Título médio"], ["T3", "h3", "", "Título pequeno"],
-  ["Spoiler", "spoiler", "", "Texto escondido"], ["Linha", "", "[hr][/hr]", "Linha divisória"],
-  ["Emoticon", "", "{1}", "Inserir emoticon"], ["Desenho", "", "{arte}", "Inserir desenho"]
+  ["B", "b", "", t("Negrito")], ["I", "i", "", t("Itálico")], ["U", "u", "", t("Sublinhado")], ["S", "strike", "", t("Riscado")],
+  ["T1", "h1", "", t("Título grande")], ["T2", "h2", "", t("Título médio")], ["T3", "h3", "", t("Título pequeno")],
+  ["Spoiler", "spoiler", "", t("Texto escondido")], [t("Linha"), "", "[hr][/hr]", t("Linha divisória")],
+  ["Emoticon", "", "{1}", t("Inserir emoticon")], [t("Desenho"), "", "{arte}", t("Inserir desenho")]
 ];
 
-const SIZES = { small: "Pequeno", medium: "Médio", large: "Grande" };
+const SIZES = { small: t("Pequeno"), medium: t("Médio"), large: t("Grande") };
 const DEFAULTS = {
   emotes: [], slots: ["", ""], activeSlot: 0, template: "heart", size: "small", mode: "single",
   gapX: "0", gapY: "0", blank: "2", trim: false, text: "GG", message: "", position: "above"
@@ -735,7 +1010,7 @@ function parseTags(text, problems) {
     if (open) {
       const tag = open.toLowerCase();
       const close = findClose(text, tag, end);
-      if (close < 0) problems.push(`Falta fechar ${token}`);
+      if (close < 0) problems.push(t("Falta fechar {0}", token));
       else {
         const inner = text.slice(end, close);
         node = tag === "noparse" ? inner : { tag, children: parseTags(inner, problems) };
@@ -744,7 +1019,7 @@ function parseTags(text, problems) {
     } else if (key) node = { token: key };
     else if (token.startsWith(":")) node = { code: token };
     else if (/^\[hr/i.test(token)) node = { tag: "hr" };
-    else problems.push(`${token} sobrando ou fora de ordem`);
+    else problems.push(t("{0} sobrando ou fora de ordem", token));
     if (node === null) continue;
     if (match.index > last) nodes.push(text.slice(last, match.index));
     nodes.push(node);
@@ -788,7 +1063,7 @@ function parseInventory(text) {
   let data;
   try { data = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)); } catch { /* tratado abaixo */ }
   if (!data || !Array.isArray(data.descriptions)) {
-    throw new Error("Isto não parece um inventário completo. Selecione tudo com Ctrl+A antes de copiar.");
+    throw new Error(t("Isto não parece um inventário completo. Selecione tudo com Ctrl+A antes de copiar."));
   }
   const names = data.descriptions.filter(item => {
     const kind = Array.isArray(item?.tags) ? item.tags.find(tag => tag?.category === "item_class") : null;
@@ -883,14 +1158,14 @@ function renderCollection() {
       const emotes = state.emotes.filter(e => e !== code);
       setState({ emotes, slots: state.slots.map(s => s === code ? emotes[0] || "" : s) });
     });
-    remove.setAttribute("aria-label", `Remover ${code}`);
+    remove.setAttribute("aria-label", t("Remover {0}", code));
     chip.append(pick, remove);
     return chip;
   }));
 
-  const names = state.mode === "outline" ? ["Contorno ou {1}", "Miolo ou {2}"] : ["Emoticon 1", "Emoticon 2"];
+  const names = state.mode === "outline" ? [t("Contorno ou {1}"), t("Miolo ou {2}")] : ["Emoticon 1", "Emoticon 2"];
   $("slotLabel").textContent = two
-    ? "Escolha a parte e clique em um emoticon da coleção" : "Emoticon em uso (clique em outro na coleção)";
+    ? t("Escolha a parte e clique em um emoticon da coleção") : t("Emoticon em uso (clique em outro na coleção)");
   replaceButtons($("slots"), (two ? [0, 1] : [0]).map(slot => {
     const element = button("", () => setState({ activeSlot: slot }), active === slot);
     const label = document.createElement("small");
@@ -898,7 +1173,7 @@ function renderCollection() {
     element.dataset.slot = slot;
     element.append(label);
     if (state.slots[slot] && imageStatus.get(state.slots[slot]) !== false) element.append(emoteImage(state.slots[slot]));
-    element.append(state.slots[slot] || "nenhum");
+    element.append(state.slots[slot] || t("nenhum"));
     return element;
   }));
 }
@@ -941,7 +1216,7 @@ function emoteMark(slot, code = state.slots[slot]) {
 function showMissingImages() {
   const missing = [...new Set(output.match(/:[^:\s]+:/g) || [])].filter(code => imageStatus.get(code) === false);
   $("imageNote").textContent = missing.length
-    ? `Sem imagem: ${missing.join(" ")}. Confira o nome ou sua conexão.` : "";
+    ? t("Sem imagem: {0}. Confira o nome ou sua conexão.", missing.join(" ")) : "";
 }
 
 function artBlock(lines) {
@@ -984,8 +1259,8 @@ function messageProblems(problems) {
     .filter(code => !state.emotes.includes(code));
   return [
     ...problems,
-    blocked.length ? `Não consta na ajuda para comentários de perfil: ${blocked.join(" ")}` : "",
-    unknown.length ? `Fora da sua coleção: ${unknown.join(" ")}` : ""
+    blocked.length ? t("Não consta na ajuda para comentários de perfil: {0}", blocked.join(" ")) : "",
+    unknown.length ? t("Fora da sua coleção: {0}", unknown.join(" ")) : ""
   ].filter(Boolean).join(". ");
 }
 
@@ -1013,7 +1288,7 @@ function insertTool(tag, snippet) {
   field.focus();
 }
 
-for (const [label, withArt] of [["Com desenho", true], ["Só texto", false]]) {
+for (const [label, withArt] of [[t("Com desenho"), true], [t("Só texto"), false]]) {
   const group = document.createElement("optgroup");
   group.label = label;
   IDEAS.forEach((idea, index) => {
@@ -1051,7 +1326,7 @@ function render() {
   const hasArt = template.includes("{arte}");
   const needsEmote = /\{(?:arte|1|2)\}/.test(template);
   const ready = Boolean(template) && (!needsEmote || Boolean(state.slots[0])) && (!hasArt || matrix.length > 0);
-  $("textNote").textContent = ignored.length ? `Sem desenho para: ${ignored.join(" ")}` : "";
+  $("textNote").textContent = ignored.length ? t("Sem desenho para: {0}", ignored.join(" ")) : "";
 
   const problems = [];
   $("preview").replaceChildren(...toElements(parseTags(template, problems), lines));
@@ -1059,10 +1334,10 @@ function render() {
   $("position").disabled = state.message.includes("{arte}");
   $("undo").hidden = !previousMessage;
   $("preview").classList.toggle("empty", !state.slots[0]);
-  $("hint").textContent = !template ? "Escreva uma mensagem ou escolha uma ideia."
-    : needsEmote && !state.slots[0] ? "Carregue ou digite um emoticon para gerar o comentário."
-    : hasArt && !matrix.length ? "Digite um texto com letras ou números."
-    : "Aproximação: as fontes e a largura dos espaços podem mudar na Steam.";
+  $("hint").textContent = !template ? t("Escreva uma mensagem ou escolha uma ideia.")
+    : needsEmote && !state.slots[0] ? t("Carregue ou digite um emoticon para gerar o comentário.")
+    : hasArt && !matrix.length ? t("Digite um texto com letras ou números.")
+    : t("Aproximação: as fontes e a largura dos espaços podem mudar na Steam.");
 
   output = ready ? compose(template, lines, state.slots) : "";
   $("code").value = output;
@@ -1073,12 +1348,13 @@ function render() {
   $("used").textContent = (output.match(/:[^:\s]+:/g) || []).filter(code => state.emotes.includes(code)).length;
   $("charStat").classList.toggle("over", chars > LIMIT);
   $("byteStat").classList.toggle("over", bytes > LIMIT);
-  const tip = !hasArt ? "Encurte a mensagem." : "Use um desenho menor, emoticons de nome curto" +
-      (state.trim ? "." : " ou corte os invisíveis no fim das linhas.");
+  const tip = !hasArt ? t("Encurte a mensagem.")
+    : state.trim ? t("Use um desenho menor ou emoticons de nome curto.")
+    : t("Use um desenho menor, emoticons de nome curto ou corte os invisíveis no fim das linhas.");
   $("limit").textContent = chars > LIMIT
-    ? `Passou do limite de ${LIMIT} caracteres dos comentários. ${tip}`
+    ? `${t("Passou do limite de {0} caracteres dos comentários.", LIMIT)} ${tip}`
     : bytes > LIMIT
-      ? `Pode ser recusado: a Steam parece contar bytes, e cada invisível ocupa 3. ${tip}` : "";
+      ? `${t("Pode ser recusado: a Steam parece contar bytes, e cada invisível ocupa 3.")} ${tip}` : "";
   $("copy").disabled = $("download").disabled = !ready;
   $("status").textContent = "";
   showMissingImages();
@@ -1098,15 +1374,15 @@ function importInventory(text) {
   try {
     const { codes, next } = parseInventory(text);
     const added = addEmotes(codes);
-    const found = codes.length ? `${codes.length} emoticon(s) encontrado(s), ${added} novo(s).` : "Nenhum emoticon nesta parte.";
+    const found = codes.length ? t("{0} emoticon(s) encontrado(s), {1} novo(s).", codes.length, added) : t("Nenhum emoticon nesta parte.");
     if (next && steamId) {
       $("inventoryLink").href = inventoryUrl(steamId, next);
-      $("inventoryLink").textContent = "Abrir a próxima parte";
+      $("inventoryLink").textContent = t("Abrir a próxima parte");
     } else $("steamSteps").hidden = true;
     $("steamNote").textContent = [
       found,
-      next ? "Seu inventário tem mais itens: abra a próxima parte e repita." : "Importação concluída.",
-      canSave ? "" : "Este navegador não permitiu salvar a coleção."
+      next ? t("Seu inventário tem mais itens: abra a próxima parte e repita.") : t("Importação concluída."),
+      canSave ? "" : t("Este navegador não permitiu salvar a coleção.")
     ].filter(Boolean).join(" ");
   } catch (error) {
     $("steamNote").textContent = error.message;
@@ -1117,12 +1393,12 @@ $("loadSteam").addEventListener("click", () => {
   steamId = parseSteamId($("steamInput").value);
   $("steamSteps").hidden = !steamId;
   if (!steamId) {
-    $("steamNote").textContent = "Use os 17 números do SteamID64. Links com nome personalizado (/id/) não servem.";
+    $("steamNote").textContent = t("Use os 17 números do SteamID64. Links com nome personalizado (/id/) não servem.");
     return;
   }
   $("inventoryLink").href = inventoryUrl(steamId);
-  $("inventoryLink").textContent = "Abrir meu inventário";
-  $("steamNote").textContent = "Se a página abrir vazia, entre na Steam nesse navegador ou deixe o inventário público.";
+  $("inventoryLink").textContent = t("Abrir meu inventário");
+  $("steamNote").textContent = t("Se a página abrir vazia, entre na Steam nesse navegador ou deixe o inventário público.");
 });
 $("steamInput").addEventListener("keydown", event => {
   if (event.key === "Enter") $("loadSteam").click();
@@ -1130,7 +1406,7 @@ $("steamInput").addEventListener("keydown", event => {
 $("pasteInventory").addEventListener("click", async () => {
   let text;
   try { text = await navigator.clipboard.readText(); } catch {
-    $("steamNote").textContent = "O navegador não liberou a área de transferência. Cole no campo abaixo do botão.";
+    $("steamNote").textContent = t("O navegador não liberou a área de transferência. Cole no campo abaixo do botão.");
     $("otherWays").open = true;
     $("pasteBox").focus();
     return;
@@ -1153,9 +1429,9 @@ $("add").addEventListener("click", () => {
   const added = addEmotes(codes);
   $("codes").value = invalid.join(" ");
   $("addNote").textContent = [
-    added ? `${added} adicionado(s).` : "Nenhum código novo.",
-    invalid.length ? `Código inválido: ${invalid.join(", ")}` : "",
-    canSave ? "" : "Este navegador não permitiu salvar a coleção."
+    added ? t("{0} adicionado(s).", added) : t("Nenhum código novo."),
+    invalid.length ? t("Código inválido: {0}", invalid.join(", ")) : "",
+    canSave ? "" : t("Este navegador não permitiu salvar a coleção.")
   ].filter(Boolean).join(" ");
 });
 $("codes").addEventListener("keydown", event => {
@@ -1185,7 +1461,7 @@ async function copyText(text, status) {
     copied = document.execCommand("copy");
     field.remove();
   }
-  status.textContent = copied ? "Copiado." : "Não foi possível copiar. Use Baixar TXT.";
+  status.textContent = copied ? t("Copiado.") : t("Não foi possível copiar. Use Baixar TXT.");
 }
 
 function downloadText(text, status) {
@@ -1194,7 +1470,7 @@ function downloadText(text, status) {
   link.download = "comentario-steam.txt";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  status.textContent = "Arquivo baixado.";
+  status.textContent = t("Arquivo baixado.");
 }
 
 $("copy").addEventListener("click", () => copyText(output, $("status")));
@@ -1343,16 +1619,16 @@ function setupPix() {
     code = pixCode(SUPPORT, amount);
     drawQr(code);
     replaceButtons($("amounts"), [...SUPPORT.pixAmounts, 0].map(option =>
-      button(option ? `R$ ${option}` : "Outro valor", () => update(option), option === amount)));
-    $("pixNote").textContent = "Confira o nome de quem recebe antes de confirmar.";
+      button(option ? `R$ ${option}` : t("Outro valor"), () => update(option), option === amount)));
+    $("pixNote").textContent = t("Confira o nome de quem recebe antes de confirmar.");
   };
   update(0);
   $("copyPix").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(code);
-      $("pixNote").textContent = "Copiado. No aplicativo do banco, use Pix Copia e Cola.";
+      $("pixNote").textContent = t("Copiado. No aplicativo do banco, use Pix Copia e Cola.");
     } catch {
-      $("pixNote").textContent = `Copie manualmente: ${code}`;
+      $("pixNote").textContent = t("Copie manualmente: {0}", code);
     }
   });
   $("pixBox").hidden = false;
@@ -1374,11 +1650,11 @@ function setupSteam(links) {
 
 const steamLinks = [];
 if (/^\d{17}$/.test(SUPPORT.steamId)) {
-  steamLinks.push(["Presentear um jogo da lista de desejos", `https://store.steampowered.com/wishlist/profiles/${SUPPORT.steamId}/`]);
-  steamLinks.push(["Ver perfil e adicionar como amigo", `https://steamcommunity.com/profiles/${SUPPORT.steamId}/`]);
+  steamLinks.push([t("Presentear um jogo da lista de desejos"), `https://store.steampowered.com/wishlist/profiles/${SUPPORT.steamId}/`]);
+  steamLinks.push([t("Ver perfil e adicionar como amigo"), `https://steamcommunity.com/profiles/${SUPPORT.steamId}/`]);
 }
 if (SUPPORT.tradeUrl.startsWith("https://steamcommunity.com/tradeoffer/new/?")) {
-  steamLinks.push(["Doar cartas ou emoticons", SUPPORT.tradeUrl]);
+  steamLinks.push([t("Doar cartas ou emoticons"), SUPPORT.tradeUrl]);
 }
 const hasPix = Boolean(SUPPORT.pixKey.trim() && SUPPORT.pixName.trim() && SUPPORT.pixCity.trim());
 if (hasPix) setupPix();
@@ -1432,52 +1708,52 @@ const doubleBase = range(0x1d538, 0x1d552, 0x1d7d8);
 /* LETRAS: cada fonte é uma função que troca um caractere por outro do Unicode. */
 const LETTERS = {
   normal: ["Normal", char => char],
-  script: ["Cursiva", range(0x1d4d0, 0x1d4ea)],
-  gothic: ["Gótica", range(0x1d56c, 0x1d586)],
-  double: ["Vazada", char => "CHNPQRZ".includes(char) ? doubled(char) : doubleBase(char)],
-  serif: ["Negrito", range(0x1d400, 0x1d41a, 0x1d7ce)],
-  italic: ["Itálico", range(0x1d468, 0x1d482)],
-  sans: ["Moderna", range(0x1d5d4, 0x1d5ee, 0x1d7ec)],
-  mono: ["Máquina", range(0x1d670, 0x1d68a, 0x1d7f6)],
-  wide: ["Larga", range(0xff21, 0xff41, 0xff10)],
-  caps: ["Miudinha", char => smallCaps(char.toLowerCase())],
-  bubble: ["Bolinha", char => char === "0" ? "⓪" : /[1-9]/.test(char) ? String.fromCodePoint(0x245f + Number(char)) : range(0x24b6, 0x24d0)(char)],
-  square: ["Quadrada", char => range(0x1f130, 0x1f130)(char.toUpperCase())],
-  flip: ["Virada", char => flipped(char.toLowerCase())]
+  script: [t("Cursiva"), range(0x1d4d0, 0x1d4ea)],
+  gothic: [t("Gótica"), range(0x1d56c, 0x1d586)],
+  double: [t("Vazada"), char => "CHNPQRZ".includes(char) ? doubled(char) : doubleBase(char)],
+  serif: [t("Negrito"), range(0x1d400, 0x1d41a, 0x1d7ce)],
+  italic: [t("Itálico"), range(0x1d468, 0x1d482)],
+  sans: [t("Moderna"), range(0x1d5d4, 0x1d5ee, 0x1d7ec)],
+  mono: [t("Máquina"), range(0x1d670, 0x1d68a, 0x1d7f6)],
+  wide: [t("Larga"), range(0xff21, 0xff41, 0xff10)],
+  caps: [t("Miudinha"), char => smallCaps(char.toLowerCase())],
+  bubble: [t("Bolinha"), char => char === "0" ? "⓪" : /[1-9]/.test(char) ? String.fromCodePoint(0x245f + Number(char)) : range(0x24b6, 0x24d0)(char)],
+  square: [t("Quadrada"), char => range(0x1f130, 0x1f130)(char.toUpperCase())],
+  flip: [t("Virada"), char => flipped(char.toLowerCase())]
 };
 const TRICKS = {
-  none: "Nenhum", orkut: "aLtErNaDo", spaced: "E s p a ç a d o",
-  stars: "Estrela entre palavras", hearts: "Coração entre palavras",
-  strike: "Riscado", underline: "Sublinhado"
+  none: t("Nenhum"), orkut: t("aLtErNaDo"), spaced: t("E s p a ç a d o"),
+  stars: t("Estrela entre palavras"), hearts: t("Coração entre palavras"),
+  strike: t("Riscado"), underline: t("Sublinhado")
 };
 /* ENFEITES: {t} é o texto. */
 const FRAMES = {
-  none: ["Nenhum", "{t}"],
-  stardust: ["Poeira de estrelas", "⋆｡°✩ {t} ✩°｡⋆"],
-  sparkle: ["Brilhos", "✧･ﾟ: *✧･ﾟ:* {t} *:･ﾟ✧*:･ﾟ✧"],
+  none: [t("Nenhum"), "{t}"],
+  stardust: [t("Poeira de estrelas"), "⋆｡°✩ {t} ✩°｡⋆"],
+  sparkle: [t("Brilhos"), "✧･ﾟ: *✧･ﾟ:* {t} *:･ﾟ✧*:･ﾟ✧"],
   orkut: ["Orkut", "★·.·´¯`·.·★ {t} ★·.·´¯`·.·★"],
-  hearts: ["Corações", "·.¸¸.·♡ {t} ♡·.¸¸.·"],
-  moon: ["Lua", "☾ ⋆*･ﾟ {t} ･ﾟ*⋆ ☽"],
-  royal: ["Realeza", "꧁ {t} ꧂"],
-  arrow: ["Setinha", "╰┈➤ {t} ♡"],
-  lines: ["Linhas", "─── ⋆⋅☆⋅⋆ ───\n{t}\n─── ⋆⋅☆⋅⋆ ───"],
-  box: ["Moldura", "╔═══ ⋆☆⋆ ═══╗\n{t}\n╚═══ ⋆☆⋆ ═══╝"],
-  hanging: ["Estrelas penduradas", "┊⠀┊⠀┊⠀┊\n┊⠀┊⠀┊⠀★\n┊⠀┊⠀☆\n┊⠀✧\n⋆ {t}"],
-  night: ["Noite", "⠀⠀✦⠀⠀⠀⋆⠀⠀⠀⠀☾\n⋆⠀⠀⠀⠀✧⠀⠀⠀⋆\n{t}\n⠀⠀⋆⠀⠀⠀⠀✦⠀⠀⠀✧"]
+  hearts: [t("Corações"), "·.¸¸.·♡ {t} ♡·.¸¸.·"],
+  moon: [t("Lua"), "☾ ⋆*･ﾟ {t} ･ﾟ*⋆ ☽"],
+  royal: [t("Realeza"), "꧁ {t} ꧂"],
+  arrow: [t("Setinha"), "╰┈➤ {t} ♡"],
+  lines: [t("Linhas"), "─── ⋆⋅☆⋅⋆ ───\n{t}\n─── ⋆⋅☆⋅⋆ ───"],
+  box: [t("Moldura"), "╔═══ ⋆☆⋆ ═══╗\n{t}\n╚═══ ⋆☆⋆ ═══╝"],
+  hanging: [t("Estrelas penduradas"), "┊⠀┊⠀┊⠀┊\n┊⠀┊⠀┊⠀★\n┊⠀┊⠀☆\n┊⠀✧\n⋆ {t}"],
+  night: [t("Noite"), "⠀⠀✦⠀⠀⠀⋆⠀⠀⠀⠀☾\n⋆⠀⠀⠀⠀✧⠀⠀⠀⋆\n{t}\n⠀⠀⋆⠀⠀⠀⠀✦⠀⠀⠀✧"]
 };
 const CRITTERS = {
-  none: "Nenhum", cat: " /\\_/\\\n( o.o )\n > ^ <", bunny: " (\\(\\\n ( -.-)\n o_(\")(\")",
+  none: t("Nenhum"), cat: " /\\_/\\\n( o.o )\n > ^ <", bunny: " (\\(\\\n ( -.-)\n o_(\")(\")",
   bear: "ʕ•ᴥ•ʔ", kitty: "(=^･ω･^=)", flower: "(◕‿◕✿)", hug: "(づ｡◕‿‿◕｡)づ", kiss: "( ˘ ³˘)♥",
   party: "☆*:.｡.o(≧▽≦)o.｡.:*☆", shrug: "¯\\_(ツ)_/¯", sleepy: "(－ω－) zzZ", stars: "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧"
 };
 /* TRAÇOS: o par cheio/vazio tem a mesma largura, por isso o desenho não entorta. */
 const STROKES = {
-  dots: ["Pontinhos ⣿ (menor)", null], blocks: ["Blocos ⣿", "⣿⠀"], stars: ["Estrelas ★☆", "★☆"],
-  hearts: ["Corações ♥♡", "♥♡"], circles: ["Bolinhas ●○", "●○"], squares: ["Quadrados ■□", "■□"], gems: ["Losangos ◆◇", "◆◇"]
+  dots: [t("Pontinhos ⣿ (menor)"), null], blocks: [t("Blocos ⣿"), "⣿⠀"], stars: [t("Estrelas ★☆"), "★☆"],
+  hearts: [t("Corações ♥♡"), "♥♡"], circles: [t("Bolinhas ●○"), "●○"], squares: [t("Quadrados ■□"), "■□"], gems: [t("Losangos ◆◇"), "◆◇"]
 };
-const DRAWINGS = { none: "Nenhum", ...Object.fromEntries(Object.entries(TEMPLATES).map(([key, item]) => [key, key === "text" ? "Seu texto" : item.name])) };
+const DRAWINGS = { none: t("Nenhum"), ...Object.fromEntries(Object.entries(TEMPLATES).map(([key, item]) => [key, key === "text" ? t("Seu texto") : item.name])) };
 const TEXT_DEFAULTS = {
-  tText: "oi, passando pra deixar carinho", tFont: "script", tTrick: "none", tFrame: "stardust",
+  tText: t("oi, passando pra deixar carinho"), tFont: "script", tTrick: "none", tFrame: "stardust",
   tTemplate: "heart", tStyle: "dots", tSize: "small", tSky: true, tPlace: "below", tCritter: "none"
 };
 const TEXT_CHOICES = {
@@ -1594,7 +1870,7 @@ function renderText() {
   choices("tTemplate", Object.entries(DRAWINGS));
   choices("tSize", Object.entries(SIZES));
   choices("tCritter", Object.entries(CRITTERS).map(([key, art]) =>
-    [key, { cat: "Gatinho ASCII", bunny: "Coelhinho ASCII" }[key] || art]));
+    [key, { cat: t("Gatinho ASCII"), bunny: t("Coelhinho ASCII") }[key] || art]));
   for (const id of ["tText", "tTrick", "tStyle", "tPlace"]) if ($(id).value !== textState[id]) $(id).value = textState[id];
   $("tSky").checked = textState.tSky;
   $("tDrawing").hidden = textState.tTemplate === "none";
@@ -1603,14 +1879,14 @@ function renderText() {
   const { text, ignored } = composeText(textState);
   textOutput = text;
   $("tPreview").textContent = text;
-  $("tDrawNote").textContent = ignored.length ? `Sem desenho para: ${ignored.join(" ")}` : "";
+  $("tDrawNote").textContent = ignored.length ? t("Sem desenho para: {0}", ignored.join(" ")) : "";
   const chars = [...text].length;
   const bytes = new TextEncoder().encode(text).length;
   $("tChars").textContent = chars;
   $("tBytes").textContent = bytes;
   $("tByteStat").classList.toggle("over", bytes > LIMIT);
   $("tLimit").textContent = bytes > LIMIT
-    ? "Pode ser recusado: a Steam parece contar bytes, e letras especiais gastam mais. Use um desenho menor ou menos texto." : "";
+    ? t("Pode ser recusado: a Steam parece contar bytes, e letras especiais gastam mais. Use um desenho menor ou menos texto.") : "";
   $("tCopy").disabled = $("tDownload").disabled = !text;
   $("tStatus").textContent = "";
 }
