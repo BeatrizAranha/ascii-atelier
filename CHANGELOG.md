@@ -3,6 +3,7 @@
 ## ⋆｡°✩ v2.1 · 23/12/2026 ✩°｡⋆
 
 - Banner novo no topo do site
+- Ponteiro em pixel art com rastro de glitter ✦ ⋆ ♡
 
 ## ⋆｡°✩ v2.0 · 23/12/2026 ✩°｡⋆
 
