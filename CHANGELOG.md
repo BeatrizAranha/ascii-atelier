@@ -3,7 +3,7 @@
 ## ⋆｡°✩ v2.1 · 23/12/2026 ✩°｡⋆
 
 - Seletor de idioma: português e inglês
-- Banner novo no topo do site
+- Banner novo no topo do site, com as estrelas brilhando
 - Ponteiro em pixel art com rastro de glitter ✦ ⋆ ♡
 
 ## ⋆｡°✩ v2.0 · 23/12/2026 ✩°｡⋆

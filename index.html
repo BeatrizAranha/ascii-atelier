@@ -33,6 +33,15 @@
 
   .hero { margin-top: 24px; margin-bottom: 24px; }
   .hero::before { content: none; }
+  .banner { position: relative; overflow: hidden; }
+  .shine { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* Pisca, gira de leve e descansa, para parecer um reflexo e não uma luz constante. */
+  .twinkler { opacity: 0; animation: shine var(--d) ease-in-out var(--w) infinite; }
+  @keyframes shine { 0%, 45%, 100% { opacity: 0; transform: scale(.3); } 68% { opacity: 1; transform: scale(1) rotate(12deg); } 80% { opacity: .55; transform: scale(.75) rotate(20deg); } }
+  .halo { opacity: .12; animation: halo 6s ease-in-out infinite; }
+  .beat { animation-duration: 2.4s; }
+  @keyframes halo { 50% { opacity: .5; } }
+  @media (prefers-reduced-motion: reduce) { .shine { display: none; } }
   .hero img { display: block; width: 100%; height: auto; }
   .px { display: block; height: auto; }
   .px .d { fill: #3a292e; } .px .m { fill: #8e6c73; } .px .l { fill: var(--accent); }
@@ -180,7 +189,33 @@
 </head>
 <body>
 <header class="hero">
-  <h1><img src="hero.webp" width="1164" height="354" alt="ASCII Atelier: create, express, share"></h1>
+  <div class="banner">
+    <h1><img src="hero.webp" width="1164" height="354" alt="ASCII Atelier: create, express, share"></h1>
+    <svg class="shine" viewBox="0 0 1164 354" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+      <!-- Brilhos sobre as estrelas do banner: posições em pixels da imagem original. -->
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#ffdfe6" stop-opacity=".75"/><stop offset="1" stop-color="#ffb9c8" stop-opacity="0"/></radialGradient>
+        <g id="spark"><g class="twinkler"><circle r="9" fill="url(#glow)"/><path fill="#fff3f5" d="M0-11Q.2-.2 11 0Q.2.2 0 11Q-.2.2-11 0Q-.2-.2 0-11Z"/></g></g>
+      </defs>
+      <circle class="halo" cx="402" cy="56" r="62" fill="url(#glow)"/>
+      <circle class="halo beat" cx="1071" cy="43" r="26" fill="url(#glow)"/>
+      <use href="#spark" class="spark" style="--d:2.60s;--w:0.0s" transform="translate(181 143) scale(2.4)"/>
+      <use href="#spark" class="spark" style="--d:3.70s;--w:-3.7s" transform="translate(309 67) scale(2)"/>
+      <use href="#spark" class="spark" style="--d:4.80s;--w:-2.4s" transform="translate(450 144) scale(1.7)"/>
+      <use href="#spark" class="spark" style="--d:3.15s;--w:-1.1s" transform="translate(70 270) scale(2.1)"/>
+      <use href="#spark" class="spark" style="--d:4.25s;--w:-4.8s" transform="translate(229 67) scale(1.1)"/>
+      <use href="#spark" class="spark" style="--d:2.60s;--w:-3.5s" transform="translate(194 235) scale(1.2)"/>
+      <use href="#spark" class="spark" style="--d:3.70s;--w:-2.2s" transform="translate(482 42) scale(1.2)"/>
+      <use href="#spark" class="spark" style="--d:4.80s;--w:-0.9s" transform="translate(156 337) scale(1.5)"/>
+      <use href="#spark" class="spark" style="--d:3.15s;--w:-4.6s" transform="translate(433 300) scale(1.2)"/>
+      <use href="#spark" class="spark" style="--d:4.25s;--w:-3.3s" transform="translate(181 41) scale(1.1)"/>
+      <use href="#spark" class="spark" style="--d:2.60s;--w:-2.0s" transform="translate(56 66) scale(0.9)"/>
+      <use href="#spark" class="spark" style="--d:3.70s;--w:-0.7s" transform="translate(48 118) scale(0.9)"/>
+      <use href="#spark" class="spark" style="--d:4.80s;--w:-4.4s" transform="translate(346 100) scale(0.8)"/>
+      <use href="#spark" class="spark" style="--d:3.15s;--w:-3.1s" transform="translate(807 241) scale(1.5)"/>
+      <use href="#spark" class="spark" style="--d:4.25s;--w:-1.8s" transform="translate(1150 35) scale(1)"/>
+    </svg>
+  </div>
   <div class="strip">
     <p class="intro">Crie desenhos e cartões para comentários da Steam, com seus emoticons ou só com símbolos. <a id="supportLink" href="#card-support" hidden>Apoiar o projeto</a></p>
     <div id="langs" class="options langs" role="group" aria-label="Idioma">
