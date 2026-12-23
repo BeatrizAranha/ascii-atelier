@@ -49,7 +49,7 @@
   label, .label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 14px; }
   .field { margin-top: 14px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  textarea, select { width: 100%; padding: 8px; background: var(--field); color: var(--text); border: 1px solid var(--line-solid); border-radius: 0; font: inherit; }
+  textarea, select, input[type="text"], input[type="search"] { width: 100%; padding: 8px; background: var(--field); color: var(--text); border: 1px solid var(--line-solid); border-radius: 0; font: inherit; }
   textarea { resize: vertical; display: block; }
   ::placeholder { color: #85706f; }
   button { padding: 7px 13px; border: 1px solid var(--line-solid); border-radius: 0; background: #161113; color: var(--text); font: inherit; cursor: pointer; }
@@ -72,6 +72,15 @@
   .chip.first.second button:first-child { box-shadow: inset 4px 0 var(--accent), inset 8px 0 var(--second); }
   .note { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
   .warn { margin: 0; color: var(--danger); font-size: 14px; }
+  .inline { display: flex; gap: 8px; }
+  .inline input { flex: 1; min-width: 0; }
+  .steps { margin-top: 12px; padding: 12px; border: 1px dashed var(--line-solid); }
+  .steps ol { margin: 0 0 12px; padding-left: 26px; }
+  .steps li { margin-bottom: 4px; }
+  .steps b { color: #fff; font-weight: 400; }
+  input[type="file"] { width: 100%; color: var(--muted); font: inherit; font-size: 14px; }
+  input::file-selector-button { padding: 4px 9px; margin-right: 8px; border: 1px solid var(--line-solid); background: #161113; color: var(--text); font: inherit; }
+  summary { cursor: pointer; color: var(--accent); }
   .check { display: flex; gap: 8px; align-items: center; margin: 14px 0 0; color: var(--text); }
   .check input { accent-color: var(--accent); }
   .comment { background: var(--field); border: 1px solid var(--line); padding: 16px; overflow: auto; max-height: 60vh; }
@@ -127,10 +136,39 @@
   <div class="controls">
     <section>
       <h2>Meus emoticons</h2>
-      <label for="codes">Códigos, separados por espaço, vírgula ou linha</label>
-      <textarea id="codes" rows="2" spellcheck="false" autocapitalize="off" placeholder=":codigo_do_emoticon:"></textarea>
-      <div class="actions" style="margin-top:8px"><button id="add" class="primary" type="button">Adicionar</button></div>
-      <p id="addNote" class="note" role="status">Copie o código como aparece no seu inventário, com maiúsculas e minúsculas iguais.</p>
+      <label for="steamInput">Seu SteamID64 ou link do perfil</label>
+      <div class="inline">
+        <input id="steamInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="7656119…">
+        <button id="loadSteam" class="primary" type="button">Carregar</button>
+      </div>
+      <div id="steamSteps" class="steps" hidden>
+        <ol>
+          <li><a id="inventoryLink" target="_blank" rel="noopener noreferrer">Abrir meu inventário</a></li>
+          <li>Na página de texto que abrir, use <b>Ctrl+A</b> e <b>Ctrl+C</b>.</li>
+          <li>Volte aqui e importe.</li>
+        </ol>
+        <button id="pasteInventory" class="primary" type="button">Importar o que copiei</button>
+        <div class="field">
+          <label for="pasteBox">Se o botão não funcionar, cole aqui com Ctrl+V</label>
+          <textarea id="pasteBox" rows="1"></textarea>
+        </div>
+        <div class="field">
+          <label for="inventoryFile">Ou escolha a página salva (.json)</label>
+          <input id="inventoryFile" type="file" accept=".json,.txt,application/json,text/plain">
+        </div>
+      </div>
+      <p id="steamNote" class="note" role="status">São os 17 números em Detalhes da conta, na Steam. Nenhum login é pedido.</p>
+      <details class="field">
+        <summary>Digitar os códigos</summary>
+        <label for="codes" style="margin-top:8px">Separados por espaço, vírgula ou linha</label>
+        <textarea id="codes" rows="2" spellcheck="false" autocapitalize="off" placeholder=":codigo_do_emoticon:"></textarea>
+        <div class="actions" style="margin-top:8px"><button id="add" type="button">Adicionar</button></div>
+        <p id="addNote" class="note" role="status">Maiúsculas e minúsculas precisam ser iguais às do inventário.</p>
+      </details>
+      <div id="filterBox" class="field" hidden>
+        <label for="filter">Buscar na coleção (<span id="total"></span>)</label>
+        <input id="filter" type="search" autocomplete="off" spellcheck="false">
+      </div>
       <div id="chips" class="chips"></div>
     </section>
 
@@ -597,6 +635,32 @@ function parseCodes(input) {
   return { codes: valid.map(name => `:${name}:`), invalid: names.filter(n => !valid.includes(n)) };
 }
 
+/* Aceita o SteamID64 puro ou o link /profiles/. Nomes personalizados (/id/) não trazem o número. */
+function parseSteamId(input) {
+  return input.trim().match(/^(?:https?:\/\/)?(?:steamcommunity\.com\/profiles\/)?(7656119\d{10})(?:[/?#].*)?$/i)?.[1] || "";
+}
+
+function inventoryUrl(steamId, after) {
+  const url = `https://steamcommunity.com/inventory/${steamId}/753/6?l=english&count=2000`;
+  return after ? `${url}&start_assetid=${after}` : url;
+}
+
+/* Lê o inventário copiado e separa só os emoticons, dos nomes mais curtos para os mais longos. */
+function parseInventory(text) {
+  let data;
+  try { data = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)); } catch { /* tratado abaixo */ }
+  if (!data || !Array.isArray(data.descriptions)) {
+    throw new Error("Isto não parece um inventário completo. Selecione tudo com Ctrl+A antes de copiar.");
+  }
+  const names = data.descriptions.filter(item => {
+    const kind = Array.isArray(item?.tags) ? item.tags.find(tag => tag?.category === "item_class") : null;
+    return !kind || kind.internal_name === "item_class_4"; // 4 = emoticon
+  }).map(item => String(item?.name ?? "").trim()).filter(name => /^:[^:\s]+:$/.test(name));
+  const codes = [...new Set(parseCodes(names.join(" ")).codes)];
+  const next = data.more_items && /^\d+$/.test(data.last_assetid) ? data.last_assetid : "";
+  return { codes: codes.sort((a, b) => a.length - b.length || a.localeCompare(b)), next };
+}
+
 function loadState() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { /* sem dados salvos */ }
@@ -661,7 +725,12 @@ function renderOptions(id, entries, key) {
 function renderCollection() {
   const two = state.mode !== "single" || state.message.includes("{2}");
   const active = two ? state.activeSlot : 0;
-  replaceButtons($("chips"), state.emotes.map(code => {
+  const query = $("filter").value.trim().toLowerCase();
+  const many = state.emotes.length > 20;
+  $("filterBox").hidden = !many;
+  $("total").textContent = state.emotes.length;
+  const visible = many ? state.emotes.filter(code => code.toLowerCase().includes(query)) : state.emotes;
+  replaceButtons($("chips"), visible.map(code => {
     const chip = document.createElement("div");
     chip.className = "chip";
     chip.classList.toggle("first", state.slots[0] === code);
@@ -801,7 +870,7 @@ function render() {
   $("undo").hidden = !previousMessage;
   $("preview").classList.toggle("empty", !state.slots[0]);
   $("hint").textContent = !template ? "Escreva uma mensagem ou escolha uma ideia."
-    : needsEmote && !state.slots[0] ? "Cadastre um emoticon para gerar o comentário."
+    : needsEmote && !state.slots[0] ? "Carregue ou digite um emoticon para gerar o comentário."
     : hasArt && !matrix.length ? "Digite um texto com letras ou números."
     : "Aproximação: na Steam, os quadrados viram emoticons e as fontes mudam. Passe o mouse para ver spoilers.";
 
@@ -824,15 +893,75 @@ function render() {
   $("status").textContent = "";
 }
 
-$("add").addEventListener("click", () => {
-  const { codes, invalid } = parseCodes($("codes").value);
+/* Junta códigos à coleção e devolve quantos eram novos. */
+function addEmotes(codes) {
   const fresh = [...new Set(codes)].filter(code => !state.emotes.includes(code));
   const emotes = [...state.emotes, ...fresh];
   const second = state.slots[1] && state.slots[1] !== state.slots[0] ? state.slots[1] : emotes[1] || emotes[0] || "";
   setState({ emotes, slots: [state.slots[0] || emotes[0] || "", second] });
+  return fresh.length;
+}
+
+let steamId = "";
+function importInventory(text) {
+  try {
+    const { codes, next } = parseInventory(text);
+    const added = addEmotes(codes);
+    const found = codes.length ? `${codes.length} emoticon(s) encontrado(s), ${added} novo(s).` : "Nenhum emoticon nesta parte.";
+    if (next && steamId) {
+      $("inventoryLink").href = inventoryUrl(steamId, next);
+      $("inventoryLink").textContent = "Abrir a próxima parte";
+    } else $("steamSteps").hidden = true;
+    $("steamNote").textContent = [
+      found,
+      next ? "Seu inventário tem mais itens: abra a próxima parte e repita." : "Importação concluída.",
+      canSave ? "" : "Este navegador não permitiu salvar a coleção."
+    ].filter(Boolean).join(" ");
+  } catch (error) {
+    $("steamNote").textContent = error.message;
+  }
+}
+
+$("loadSteam").addEventListener("click", () => {
+  steamId = parseSteamId($("steamInput").value);
+  $("steamSteps").hidden = !steamId;
+  if (!steamId) {
+    $("steamNote").textContent = "Use os 17 números do SteamID64. Links com nome personalizado (/id/) não servem.";
+    return;
+  }
+  $("inventoryLink").href = inventoryUrl(steamId);
+  $("inventoryLink").textContent = "Abrir meu inventário";
+  $("steamNote").textContent = "Se a página abrir vazia, entre na Steam nesse navegador ou deixe o inventário público.";
+});
+$("steamInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") $("loadSteam").click();
+});
+$("pasteInventory").addEventListener("click", async () => {
+  let text;
+  try { text = await navigator.clipboard.readText(); } catch {
+    $("steamNote").textContent = "O navegador não liberou a área de transferência. Cole no campo abaixo do botão.";
+    $("pasteBox").focus();
+    return;
+  }
+  importInventory(text);
+});
+$("pasteBox").addEventListener("paste", event => {
+  event.preventDefault(); // evita desenhar megabytes de texto no campo
+  importInventory(event.clipboardData.getData("text"));
+});
+$("inventoryFile").addEventListener("change", async event => {
+  const [file] = event.target.files;
+  if (file) importInventory(await file.text());
+  event.target.value = "";
+});
+$("filter").addEventListener("input", renderCollection);
+
+$("add").addEventListener("click", () => {
+  const { codes, invalid } = parseCodes($("codes").value);
+  const added = addEmotes(codes);
   $("codes").value = invalid.join(" ");
   $("addNote").textContent = [
-    fresh.length ? `${fresh.length} adicionado(s).` : "Nenhum código novo.",
+    added ? `${added} adicionado(s).` : "Nenhum código novo.",
     invalid.length ? `Código inválido: ${invalid.join(", ")}` : "",
     canSave ? "" : "Este navegador não permitiu salvar a coleção."
   ].filter(Boolean).join(" ");
