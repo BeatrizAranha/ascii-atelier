@@ -1,6 +1,6 @@
 # ASCII Atelier
 
-Gerador de desenhos e cartões com emoticons para comentários da Steam. Um único arquivo HTML, sem servidor, bibliotecas ou login. A prévia carrega as imagens dos emoticons da Steam; sem internet, mostra quadrados.
+Gerador de desenhos e cartões com emoticons para comentários da Steam. Um arquivo HTML e o banner (`hero.webp`), sem servidor, bibliotecas ou login. A prévia carrega as imagens dos emoticons da Steam; sem internet, mostra quadrados.
 
 ## Usar
 
