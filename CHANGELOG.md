@@ -2,6 +2,7 @@
 
 ## ⋆｡°✩ v2.1 · 23/12/2026 ✩°｡⋆
 
+- Modo pincel: pinte e apague direto na prévia, nas duas abas
 - Seletor de idioma: português e inglês
 - Banner novo no topo do site, com as estrelas brilhando
 - Ponteiro em pixel art com rastro de glitter ✦ ⋆ ♡

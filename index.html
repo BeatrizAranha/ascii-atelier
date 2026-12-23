@@ -155,6 +155,20 @@
   .fonts button, .frames button { padding-block: 4px; }
   .frames button { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
   #tPreview { font-size: 14px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .titleRow button { padding: 3px 10px; font-size: 14px; }
+  .titleRow button[aria-pressed="true"], .editBar button[aria-pressed="true"], .brushes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+  .titleRow .twinkle { margin-left: auto; }
+  .editBar { display: flex; flex-wrap: wrap; gap: 6px; }
+  .editBar button { padding: 3px 9px; font-size: 14px; }
+  .brushes { max-height: 68px; overflow: auto; padding: 3px; gap: 4px; }
+  .brushes button { padding: 5px; line-height: 0; }
+  .brushes button:not(:has(img)) { line-height: 1.2; font-size: 12px; }
+  /* Quadro de pintura: cada quadradinho é um pixel do desenho. */
+  .board { display: grid; grid-template-columns: repeat(var(--cols), var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 4px 0; border: 1px solid var(--line-solid); touch-action: none; user-select: none; cursor: crosshair; }
+  .board i, #preview .board i { display: block; width: auto; height: auto; box-shadow: inset -1px -1px #2a2023; }
+  .board i.full { background: var(--accent); }
+  #preview .board i.ready { box-shadow: inset -1px -1px #2a2023; }
+  .board:focus-visible i.here { outline: 2px solid #fff; outline-offset: -2px; }
   .titleRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .twinkle i { margin-left: 8px; color: var(--accent); font-style: normal; animation: twinkle 3s ease-in-out infinite; }
   .twinkle i:nth-child(2n) { animation-delay: -1.1s; } .twinkle i:nth-child(3n) { animation-delay: -2s; }
@@ -368,7 +382,12 @@
   </div>
 
   <section class="result">
-    <h2>Prévia do comentário</h2>
+    <div class="titleRow">
+      <h2>Prévia do comentário</h2>
+      <button id="edit" type="button" aria-pressed="false">✎ Pincel</button>
+    </div>
+    <div id="editBar" class="editBar" hidden></div>
+    <div id="brushes" class="options brushes" role="group" aria-label="Emoticon do pincel" hidden></div>
     <div class="comment" tabindex="0" aria-label="Prévia do comentário"><div id="preview"></div></div>
     <p id="hint" class="note"></p>
     <p id="imageNote" class="warn" role="status"></p>
@@ -449,8 +468,10 @@
       <div class="titleRow">
         <h2>Prévia do comentário</h2>
         <span class="twinkle" aria-hidden="true"><i>⋆</i><i>✧</i><i>･</i><i>☆</i><i>⋆</i><i>✦</i></span>
+        <button id="tEdit" type="button" aria-pressed="false">✎ Pincel</button>
       </div>
-      <div class="comment" tabindex="0" aria-label="Prévia do comentário"><div id="tPreview"></div></div>
+      <div id="tEditBar" class="editBar" hidden></div>
+      <div class="comment" tabindex="0" aria-label="Prévia do comentário"><div id="tBoard"></div><div id="tPreview"></div></div>
       <p class="note">Não precisa de emoticon. Alguns aparelhos podem mostrar um quadrado no lugar de letras mais raras.</p>
       <p id="tLimit" class="warn" role="status"></p>
       <div class="actions">
@@ -476,6 +497,15 @@
 /* O português é a chave; para mudar uma frase, altere o original e a chave aqui.
    {0} e {1} recebem valores. */
 const ENGLISH = {
+  "✎ Pincel": "✎ Brush",
+  "Pintar": "Paint",
+  "Apagar": "Erase",
+  "Limpar": "Clear",
+  "Voltar ao molde": "Back to shape",
+  "Emoticon do pincel": "Brush emoticon",
+  "Quadro de pintura: setas movem, espaço pinta, Delete apaga": "Painting board: arrows move, space paints, Delete erases",
+  "Pinte algo no quadro ou volte ao molde.": "Paint something on the board or go back to the shape.",
+  "Clique e arraste para pintar. O botão direito apaga.": "Click and drag to paint. Right-click erases.",
   "Crie desenhos e cartões para comentários da Steam, com seus emoticons ou só com símbolos.": "Create drawings and cards for Steam comments, with your emoticons or just symbols.",
   "Apoiar o projeto": "Support the project",
   "✦ Com emoticons": "✦ With emoticons",
@@ -948,7 +978,7 @@ const TOOLS = [
 
 const SIZES = { small: t("Pequeno"), medium: t("Médio"), large: t("Grande") };
 const DEFAULTS = {
-  emotes: [], slots: ["", ""], activeSlot: 0, template: "heart", size: "small", mode: "single",
+  canvas: null, emotes: [], slots: ["", ""], activeSlot: 0, template: "heart", size: "small", mode: "single",
   gapX: "0", gapY: "0", blank: "2", trim: false, text: "GG", message: "", position: "above"
 };
 const FIELDS = ["mode", "gapX", "gapY", "blank", "text", "message", "position"];
@@ -999,7 +1029,7 @@ function slotAt(matrix, x, y, mode) {
   return 0;
 }
 
-/* Linhas de células: 0 ou 1 = emoticon; null = um caractere invisível. */
+/* Linhas de células: 0 ou 1 = emoticon escolhido; texto = código pintado; null = um caractere invisível. */
 function layout(matrix, { mode, gapX, gapY, blank, trim }) {
   const lines = [];
   matrix.forEach((row, y) => {
@@ -1007,6 +1037,7 @@ function layout(matrix, { mode, gapX, gapY, blank, trim }) {
     [...row].forEach((pixel, x) => {
       if (x) cells.push(...Array(Number(gapX)).fill(null));
       if (pixel === "1") cells.push(slotAt(matrix, x, y, mode));
+      else if (pixel.length > 1) cells.push(pixel); // código pintado à mão
       else cells.push(...Array(Number(blank)).fill(null));
     });
     if (trim) while (cells.length > 1 && cells.at(-1) === null) cells.pop();
@@ -1025,7 +1056,7 @@ function buildTemplate({ message, position }) {
 }
 
 function compose(template, lines, slots) {
-  const art = lines.map(cells => cells.map(c => c === null ? BLANK : slots[c]).join("")).join("\n");
+  const art = lines.map(cells => cells.map(c => c === null ? BLANK : slots[c] ?? c).join("")).join("\n");
   // O desenho sempre ocupa linhas próprias; texto na mesma linha entortaria a primeira.
   return template
     .replace(/(?<=[^\n])\{arte\}/g, "\n{arte}")
@@ -1123,11 +1154,162 @@ function loadState() {
   if (!Object.hasOwn(TEMPLATES, next.template)) next.template = DEFAULTS.template;
   if (!Object.hasOwn(SIZES, next.size)) next.size = DEFAULTS.size;
   if (next.activeSlot !== 1) next.activeSlot = 0;
+  if (!isGrid(next.canvas, cell => cell === "" || next.emotes.includes(cell))) next.canvas = null;
   for (const id of FIELDS) {
     const field = $(id);
     if (field.options && ![...field.options].some(o => o.value === next[id])) next[id] = DEFAULTS[id];
   }
   return next;
+}
+
+/* ---------- Pintura à mão ---------- */
+
+/* Um quadro é uma lista de linhas; cada célula é "" (vazia) ou o valor pintado. */
+const MAX_SIDE = 160;
+const isGrid = (grid, valid) => Array.isArray(grid) && grid.length > 0 && grid.length <= MAX_SIDE &&
+  grid.every(row => Array.isArray(row) && row.length > 0 && row.length === grid[0].length && row.length <= MAX_SIDE && row.every(valid));
+
+function padGrid(grid, { top = 0, right = 0, bottom = 0, left = 0 }) {
+  const width = (grid[0]?.length || 0) + left + right;
+  const empty = count => Array.from({ length: count }, () => Array(width).fill(""));
+  return [...empty(top), ...grid.map(row => [...Array(left).fill(""), ...row, ...Array(right).fill("")]), ...empty(bottom)];
+}
+
+/* Tira as bordas vazias, que só existem para dar espaço ao pincel. */
+function trimGrid(grid) {
+  const rows = grid.map(row => row.some(Boolean));
+  const columns = (grid[0] || []).map((_, x) => grid.some(row => row[x]));
+  if (!rows.includes(true)) return [];
+  return grid.slice(rows.indexOf(true), rows.lastIndexOf(true) + 1)
+    .map(row => row.slice(columns.indexOf(true), columns.lastIndexOf(true) + 1));
+}
+
+/* Abre espaço no lado em que a pintura encostou na borda. */
+function growGrid(grid) {
+  const extra = grid.length < MAX_SIDE - 4 && grid[0].length < MAX_SIDE - 4 ? 2 : 0;
+  return padGrid(grid, {
+    top: grid[0].some(Boolean) ? extra : 0, bottom: grid.at(-1).some(Boolean) ? extra : 0,
+    left: grid.some(row => row[0]) ? extra : 0, right: grid.some(row => row.at(-1)) ? extra : 0
+  });
+}
+
+/* Editor usado pelas duas abas. `getCanvas` devolve a pintura salva ou null; `getMold`, o molde atual;
+   `save` grava e redesenha; `fill` diz o valor do pincel; `makeCell` cria a célula na tela. */
+function createEditor({ toggle, bar, cell, getCanvas, getMold, save, fill, makeCell, onToggle }) {
+  const board = document.createElement("div");
+  board.className = "board";
+  board.tabIndex = 0;
+  board.setAttribute("role", "application");
+  board.setAttribute("aria-label", t("Quadro de pintura: setas movem, espaço pinta, Delete apaga"));
+  board.style.setProperty("--cell", `${cell}px`);
+  const history = [];
+  let on = false;
+  let erasing = false;
+  let grid = [];
+  let stroke = null;
+  let here = [0, 0];
+
+  const index = (x, y) => y * grid[0].length + x;
+  const remember = () => {
+    history.push(getCanvas());
+    if (history.length > 60) history.shift();
+  };
+  const store = canvas => {
+    const focused = document.activeElement === board;
+    save(canvas);
+    if (focused) board.focus({ preventScroll: true });
+  };
+  function put(x, y, erase) {
+    if (grid[y]?.[x] === undefined) return;
+    const value = erase ? "" : fill();
+    if (grid[y][x] === value) return;
+    if (!stroke.changed) { remember(); stroke.changed = true; }
+    grid[y][x] = value;
+    board.children[index(x, y)].replaceWith(makeCell(value));
+  }
+  /* Liga os pontos, para um movimento rápido não deixar buracos. */
+  function line([x0, y0], [x1, y1], erase) {
+    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (let i = 0; i <= steps; i++) put(Math.round(x0 + (x1 - x0) * i / steps), Math.round(y0 + (y1 - y0) * i / steps), erase);
+  }
+  function finish() {
+    if (stroke?.changed) store(growGrid(grid));
+    stroke = null;
+  }
+  const position = event => {
+    const box = board.getBoundingClientRect();
+    return [Math.floor((event.clientX - box.left - 1) / cell), Math.floor((event.clientY - box.top - 1) / cell)];
+  };
+
+  board.addEventListener("pointerdown", event => {
+    if (event.button !== 0 && event.button !== 2) return;
+    event.preventDefault();
+    board.focus({ preventScroll: true });
+    board.setPointerCapture(event.pointerId);
+    here = position(event);
+    stroke = { at: here, erase: erasing || event.button === 2, changed: false };
+    line(here, here, stroke.erase);
+  });
+  board.addEventListener("pointermove", event => {
+    if (!stroke) return;
+    const at = position(event);
+    line(stroke.at, at, stroke.erase);
+    stroke.at = here = at;
+  });
+  board.addEventListener("pointerup", finish);
+  board.addEventListener("pointercancel", finish);
+  board.addEventListener("contextmenu", event => event.preventDefault());
+  board.addEventListener("keydown", event => {
+    const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    const erase = ["Delete", "Backspace"].includes(event.key);
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") undo();
+    else if (move) {
+      board.children[index(...here)]?.classList.remove("here");
+      here = [Math.min(Math.max(here[0] + move[0], 0), grid[0].length - 1), Math.min(Math.max(here[1] + move[1], 0), grid.length - 1)];
+      board.children[index(...here)].classList.add("here");
+    } else if (event.key === " " || event.key === "Enter" || erase) {
+      stroke = { changed: false };
+      put(...here, erase || erasing);
+      finish();
+    } else return;
+    event.preventDefault();
+  });
+
+  function undo() {
+    if (history.length) store(history.pop());
+  }
+  const tools = [
+    button(t("Pintar"), () => { erasing = false; refresh(); }),
+    button(t("Apagar"), () => { erasing = true; refresh(); }),
+    button(t("Desfazer"), undo),
+    button(t("Limpar"), () => { remember(); store(grid.map(row => row.map(() => ""))); }),
+    button(t("Voltar ao molde"), () => { remember(); store(null); })
+  ];
+  bar.append(...tools);
+  toggle.addEventListener("click", () => {
+    on = !on;
+    onToggle(on);
+  });
+
+  function refresh() {
+    toggle.setAttribute("aria-pressed", on);
+    bar.hidden = !on;
+    tools[0].setAttribute("aria-pressed", !erasing);
+    tools[1].setAttribute("aria-pressed", erasing);
+    tools[2].disabled = !history.length;
+    tools[4].disabled = !getCanvas();
+    if (!on) return;
+    const mold = getMold();
+    grid = getCanvas()?.map(row => [...row]) || padGrid(mold, {
+      top: 2, left: 2, bottom: Math.max(2, 8 - mold.length), right: Math.max(2, 14 - (mold[0]?.length || 0))
+    });
+    if (!grid[0].length) grid = padGrid(Array.from({ length: 8 }, () => []), { right: 16 });
+    here = [Math.min(Math.max(here[0], 0), grid[0].length - 1), Math.min(Math.max(here[1], 0), grid.length - 1)];
+    board.style.setProperty("--cols", grid[0].length);
+    board.replaceChildren(...grid.flat().map(makeCell));
+    board.children[index(...here)].classList.add("here");
+  }
+  return { board, refresh, remember, isOn: () => on };
 }
 
 let canSave = true;
@@ -1150,6 +1332,11 @@ function button(text, onClick, pressed) {
 }
 
 function setState(changes) {
+  const redraws = ["template", "size", "mode", ...(state.template === "text" ? ["text"] : [])];
+  if (state.canvas && !("canvas" in changes) && redraws.some(key => key in changes && changes[key] !== state[key])) {
+    artEditor.remember(); // trocar o molde descarta a pintura, mas Desfazer a traz de volta
+    changes = { ...changes, canvas: null };
+  }
   Object.assign(state, changes);
   saveState();
   render();
@@ -1170,6 +1357,22 @@ function renderOptions(id, entries, key) {
     button(name, () => setState({ [key]: value }), state[key] === value)));
 }
 
+let brush = "";
+const swapPainted = (from, to) => state.canvas && state.canvas.map(row => row.map(cell => cell && cell === from ? to : cell));
+
+function renderBrushes() {
+  $("brushes").hidden = !artEditor.isOn();
+  if (!artEditor.isOn()) return;
+  if (!state.emotes.includes(brush)) brush = state.slots[0];
+  replaceButtons($("brushes"), state.emotes.map(code => {
+    const element = button("", () => { brush = code; renderBrushes(); }, brush === code);
+    element.title = code;
+    element.setAttribute("aria-label", code);
+    element.append(imageStatus.get(code) === false ? code : emoteImage(code, undefined, true));
+    return element;
+  }));
+}
+
 function renderCollection() {
   const two = state.mode !== "single" || state.message.includes("{2}");
   const active = two ? state.activeSlot : 0;
@@ -1185,13 +1388,14 @@ function renderCollection() {
     chip.classList.toggle("second", two && state.slots[1] === code);
     const pick = button(code, () => {
       const slots = [...state.slots];
-      slots[active] = code;
-      setState({ slots });
+      const canvas = swapPainted(slots[active], code);
+      slots[active] = brush = code;
+      setState({ slots, canvas });
     }, state.slots[active] === code);
     if (imageStatus.get(code) !== false) pick.prepend(emoteImage(code, undefined, true));
     const remove = button("×", () => {
       const emotes = state.emotes.filter(e => e !== code);
-      setState({ emotes, slots: state.slots.map(s => s === code ? emotes[0] || "" : s) });
+      setState({ emotes, slots: state.slots.map(s => s === code ? emotes[0] || "" : s), canvas: swapPainted(code, emotes[0] || "") });
     });
     remove.setAttribute("aria-label", t("Remover {0}", code));
     chip.append(pick, remove);
@@ -1259,7 +1463,8 @@ function artBlock(lines) {
   block.className = "art";
   block.append(...lines.map(cells => {
     const row = document.createElement("div");
-    row.append(...cells.map(cell => cell === null ? document.createElement("i") : emoteMark(cell)));
+    row.append(...cells.map(cell => cell === null ? document.createElement("i")
+      : typeof cell === "string" ? emoteMark(0, cell) : emoteMark(cell)));
     return row;
   }));
   return block;
@@ -1275,7 +1480,7 @@ function toElements(nodes, lines) {
       return text ? [document.createTextNode(text)] : [];
     }
     afterBlock = node.token === "arte" || /^h/.test(node.tag || "");
-    if (node.token === "arte") return [artBlock(lines)];
+    if (node.token === "arte") return [artEditor.isOn() ? artEditor.board : artBlock(lines)];
     if (node.token) return [emoteMark(Number(node.token) - 1)];
     if (node.code) return [state.emotes.includes(node.code)
       ? emoteMark(state.slots[1] === node.code && state.slots[0] !== node.code ? 1 : 0, node.code)
@@ -1355,7 +1560,8 @@ function render() {
   renderCollection();
   $("textField").hidden = state.template !== "text";
 
-  const { matrix, ignored } = buildMatrix(state);
+  const { matrix: mold, ignored } = buildMatrix(state);
+  const matrix = state.canvas ? trimGrid(state.canvas) : mold;
   const lines = layout(matrix, state);
   const template = buildTemplate(state);
   const hasArt = template.includes("{arte}");
@@ -1363,6 +1569,9 @@ function render() {
   const ready = Boolean(template) && (!needsEmote || Boolean(state.slots[0])) && (!hasArt || matrix.length > 0);
   $("textNote").textContent = ignored.length ? t("Sem desenho para: {0}", ignored.join(" ")) : "";
 
+  artEditor.refresh();
+  renderBrushes();
+  $("edit").disabled = !state.slots[0];
   const problems = [];
   $("preview").replaceChildren(...toElements(parseTags(template, problems), lines));
   $("messageNote").textContent = messageProblems(problems);
@@ -1371,6 +1580,8 @@ function render() {
   $("preview").classList.toggle("empty", !state.slots[0]);
   $("hint").textContent = !template ? t("Escreva uma mensagem ou escolha uma ideia.")
     : needsEmote && !state.slots[0] ? t("Carregue ou digite um emoticon para gerar o comentário.")
+    : hasArt && !matrix.length && (state.canvas || artEditor.isOn()) ? t("Pinte algo no quadro ou volte ao molde.")
+    : artEditor.isOn() ? t("Clique e arraste para pintar. O botão direito apaga.")
     : hasArt && !matrix.length ? t("Digite um texto com letras ou números.")
     : t("Aproximação: as fontes e a largura dos espaços podem mudar na Steam.");
 
@@ -1511,6 +1722,26 @@ function downloadText(text, status) {
 $("copy").addEventListener("click", () => copyText(output, $("status")));
 $("download").addEventListener("click", () => downloadText(output, $("status")));
 
+const artEditor = createEditor({
+  toggle: $("edit"), bar: $("editBar"), cell: 20,
+  getCanvas: () => state.canvas,
+  getMold: () => {
+    const { matrix } = buildMatrix(state);
+    return matrix.map((row, y) => [...row].map((pixel, x) => pixel === "1" ? state.slots[slotAt(matrix, x, y, state.mode)] : ""));
+  },
+  save: canvas => setState({ canvas }),
+  fill: () => brush,
+  makeCell: code => {
+    const element = code ? emoteMark(0, code) : document.createElement("i");
+    element.removeAttribute("title");
+    return element;
+  },
+  onToggle: on => {
+    const hidden = state.position === "none" && !state.message.includes("{arte}");
+    if (on && hidden) $("position").value = "above";
+    setState(on && hidden ? { position: "above" } : {});
+  }
+});
 render();
 
 /* ---------- Apoio: Pix e Steam ---------- */
@@ -1789,7 +2020,7 @@ const STROKES = {
 const DRAWINGS = { none: t("Nenhum"), ...Object.fromEntries(Object.entries(TEMPLATES).map(([key, item]) => [key, key === "text" ? t("Seu texto") : item.name])) };
 const TEXT_DEFAULTS = {
   tText: t("oi, passando pra deixar carinho"), tFont: "script", tTrick: "none", tFrame: "stardust",
-  tTemplate: "heart", tStyle: "dots", tSize: "small", tSky: true, tPlace: "below", tCritter: "none"
+  tTemplate: "heart", tStyle: "dots", tSize: "small", tSky: true, tPlace: "below", tCritter: "none", tCanvas: null
 };
 const TEXT_CHOICES = {
   tFont: LETTERS, tTrick: TRICKS, tFrame: FRAMES, tTemplate: DRAWINGS, tStyle: STROKES,
@@ -1848,13 +2079,22 @@ function addSky(lines) {
   }).join(""));
 }
 
-function drawSymbols({ tText, tTemplate, tStyle, tSize, tSky }) {
-  if (tTemplate === "none") return { lines: [], ignored: [] };
-  const isText = tTemplate === "text";
-  const pair = STROKES[tStyle][1];
-  let { matrix, ignored } = buildMatrix({ template: tTemplate, size: pair ? tSize : "medium", text: tText });
+/* Molde na resolução do traço: os pontinhos usam mais pixels por símbolo. */
+function symbolMold({ tText, tTemplate, tStyle, tSize }) {
+  if (tTemplate === "none") return { matrix: [], ignored: [] };
+  const single = Boolean(STROKES[tStyle][1]);
+  const { matrix, ignored } = buildMatrix({ template: tTemplate, size: single ? tSize : "medium", text: tText });
+  const scale = { small: 2, medium: 3, large: 4 }[tSize] - (tTemplate === "text" ? 1 : 0);
+  return { matrix: single ? matrix : enlarge(matrix, scale), ignored };
+}
+
+function drawSymbols(options) {
+  const { tStyle, tSky, tCanvas } = options;
+  const { matrix, ignored } = tCanvas
+    ? { matrix: trimGrid(tCanvas).map(row => row.map(cell => cell ? "1" : "0").join("")), ignored: [] }
+    : symbolMold(options);
   if (!matrix.length) return { lines: [], ignored };
-  if (!pair) matrix = enlarge(matrix, { small: 2, medium: 3, large: 4 }[tSize] - (isText ? 1 : 0));
+  const pair = STROKES[tStyle][1];
   const [full, empty] = pair || "";
   const lines = pair ? matrix.map(row => row.replace(/./g, pixel => pixel === "1" ? full : empty)) : toBraille(matrix);
   return { lines: tSky && (!pair || empty === BLANK) ? addSky(lines) : lines, ignored };
@@ -1880,7 +2120,7 @@ function loadTextState() {
   try { saved = JSON.parse(localStorage.getItem(`${STORE}-text`)) || {}; } catch { /* sem dados salvos */ }
   return Object.fromEntries(Object.entries(TEXT_DEFAULTS).map(([key, value]) => {
     const valid = typeof saved[key] === typeof value && (!TEXT_CHOICES[key] || Object.hasOwn(TEXT_CHOICES[key], saved[key]));
-    return [key, valid ? saved[key] : value];
+    return [key, valid && (key !== "tCanvas" || isGrid(saved[key], cell => cell === "" || cell === "1")) ? saved[key] : value];
   }));
 }
 
@@ -1888,6 +2128,11 @@ const textState = loadTextState();
 let textOutput = "";
 
 function setTextState(changes) {
+  const redraws = ["tTemplate", "tSize", ...(textState.tTemplate === "text" ? ["tText"] : [])];
+  if (textState.tCanvas && !("tCanvas" in changes) && redraws.some(key => key in changes && changes[key] !== textState[key])) {
+    textEditor.remember();
+    changes = { ...changes, tCanvas: null };
+  }
   Object.assign(textState, changes);
   try { localStorage.setItem(`${STORE}-text`, JSON.stringify(textState)); } catch { /* segue sem salvar */ }
   renderText();
@@ -1908,7 +2153,9 @@ function renderText() {
     [key, { cat: t("Gatinho ASCII"), bunny: t("Coelhinho ASCII") }[key] || art]));
   for (const id of ["tText", "tTrick", "tStyle", "tPlace"]) if ($(id).value !== textState[id]) $(id).value = textState[id];
   $("tSky").checked = textState.tSky;
-  $("tDrawing").hidden = textState.tTemplate === "none";
+  $("tDrawing").hidden = textState.tTemplate === "none" && !textState.tCanvas;
+  textEditor.refresh();
+  $("tBoard").replaceChildren(...(textEditor.isOn() ? [textEditor.board] : []));
   $("tSkyBox").hidden = !["dots", "blocks"].includes(textState.tStyle);
 
   const { text, ignored } = composeText(textState);
@@ -1939,12 +2186,26 @@ $("tSky").addEventListener("change", () => setTextState({ tSky: $("tSky").checke
 $("tRandom").addEventListener("click", () => {
   const next = {
     tFont: randomKey(LETTERS, ["normal"]), tFrame: randomKey(FRAMES, ["none"]), tTrick: randomKey(TRICKS, ["strike", "underline", "spaced"]),
-    tTemplate: randomKey(DRAWINGS, ["text"]), tStyle: randomKey(STROKES), tSize: "small", tCritter: randomKey(CRITTERS)
+    tTemplate: randomKey(DRAWINGS, ["text"]), tStyle: randomKey(STROKES), tSize: "small", tCritter: randomKey(CRITTERS), tCanvas: null
   };
+  if (textState.tCanvas) textEditor.remember();
   setTextState(next);
 });
 $("tCopy").addEventListener("click", () => copyText(textOutput, $("tStatus")));
 $("tDownload").addEventListener("click", () => downloadText(textOutput, $("tStatus")));
+const textEditor = createEditor({
+  toggle: $("tEdit"), bar: $("tEditBar"), cell: 13,
+  getCanvas: () => textState.tCanvas,
+  getMold: () => symbolMold(textState).matrix.map(row => [...row].map(pixel => pixel === "1" ? "1" : "")),
+  save: canvas => setTextState({ tCanvas: canvas }),
+  fill: () => "1",
+  makeCell: value => {
+    const element = document.createElement("i");
+    if (value) element.className = "full";
+    return element;
+  },
+  onToggle: () => renderText()
+});
 renderText();
 
 /* ---------- Rastro de glitter ---------- */
