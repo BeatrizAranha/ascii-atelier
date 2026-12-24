@@ -10,6 +10,8 @@ Abra `index.html` no navegador, carregue seus emoticons, escolha uma ideia ou um
 
 A aba **Só texto e símbolos** (`#texto`) dispensa emoticons: letras Unicode, enfeites, bichinhos e desenhos em braille.
 
+A aba **Prontos pra copiar** (`#prontos`) traz modelos separados por estilo, para copiar ou editar.
+
 ## Personalizar
 
 No `index.html`:
@@ -17,6 +19,7 @@ No `index.html`:
 - `TEMPLATES`: moldes em matrizes de `1` (preenchido) e `0` (vazio).
 - `IDEAS`: mensagens prontas. `{1}` e `{2}` são emoticons; `{arte}` é o desenho.
 - `LETTERS`, `FRAMES`, `CRITTERS`: letras, enfeites e bichinhos da aba de texto.
+- `PRESETS` e `ART`: modelos prontos e suas ilustrações. `{t}` marca a frase.
 - `ENGLISH`: traduções para o inglês, com o texto em português como chave.
 - `SUPPORT`: dados de apoio, vazio por padrão. Tudo nele fica público.
 

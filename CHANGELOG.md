@@ -1,5 +1,11 @@
 # ★·.·´¯`·.·★ Notas de atualização ★·.·´¯`·.·★
 
+## ⋆｡°✩ v2.2 · 24/12/2026 ✩°｡⋆
+
+- Aba **Prontos pra copiar**: 47 modelos em 8 estilos (Orkut brilhante, gótico delicado, fofinho, romântico, céu e lua, minimalista, gamer e festas)
+- Copie com um clique ou edite a frase, a letra e o desenho; suas edições ficam salvas
+- 16 ilustrações novas em pontinhos, de lacinho e morango a cruz, rosa e morcego
+
 ## ⋆｡°✩ v2.1 · 23/12/2026 ✩°｡⋆
 
 - Modo pincel: pinte e apague direto na prévia, nas duas abas

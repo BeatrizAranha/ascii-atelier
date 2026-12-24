@@ -181,6 +181,20 @@
   .divider { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 14px; }
   .divider::before, .divider::after { content: ""; width: 110px; height: 1px; background: var(--line-solid); }
   /* Computador: cartões e prévia cabem juntos na altura da janela; o conteúdo de cada um rola por dentro. */
+  .gallery { grid-template-columns: minmax(0, 1fr) 430px; }
+  .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr)); gap: 10px; align-content: start; overflow: auto; padding: 3px; }
+  .presets h3 { grid-column: 1 / -1; margin: 8px 0 0; color: var(--accent); font-size: 16px; font-weight: 400; }
+  .presets h3:first-child { margin-top: 0; }
+  .preset { display: flex; flex-direction: column; min-width: 0; background: var(--field); border: 1px solid var(--line); }
+  .preset.current { border-color: var(--accent); }
+  .preset pre { flex: 1; display: grid; align-content: center; margin: 0; padding: 14px 12px; font: 13px/1.3 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .preset footer { width: auto; max-width: none; display: flex; align-items: center; gap: 6px; margin: 0; padding: 7px 8px; border-top: 1px solid var(--line); text-align: left; }
+  .preset h4 { flex: 1; min-width: 0; margin: 0; color: var(--muted); font-size: 13px; font-weight: 400; }
+  .preset button { padding: 3px 8px; font-size: 13px; }
+  .tight { margin: 0; }
+  #pText { flex: 1; min-height: 220px; resize: none; line-height: 1.35; }
+  .symbols { gap: 4px; }
+  .symbols button { min-width: 30px; padding: 3px 6px; }
   @media (min-width: 861px) {
     .view { height: clamp(540px, 100vh - 86px, 780px); grid-template-rows: minmax(0, 1fr); }
     .controls, .result { min-height: 0; }
@@ -193,7 +207,9 @@
     .comment { flex: 1; min-height: 0; max-height: none; }
   }
   @media (max-width: 860px) {
-    .view { grid-template-columns: minmax(0, 1fr); }
+    .view, .gallery { grid-template-columns: minmax(0, 1fr); }
+    .views { flex-wrap: wrap; }
+    #pEditor { scroll-margin-top: 10px; }
     /* No celular, mostra o título e a personagem em vez de encolher o banner inteiro. */
     .strip { flex-direction: column; text-align: center; }
     .hero img { aspect-ratio: 800 / 354; object-fit: cover; object-position: left; }
@@ -242,6 +258,7 @@
   <div id="views" class="views" role="tablist" aria-label="Tipo de gerador">
     <button id="tab-emotes" type="button" role="tab" aria-controls="view-emotes">✦ Com emoticons</button>
     <button id="tab-text" type="button" role="tab" aria-controls="view-text">⋆ Só texto e símbolos</button>
+    <button id="tab-presets" type="button" role="tab" aria-controls="view-presets">♡ Prontos pra copiar</button>
   </div>
   <div id="view-emotes" class="view" role="tabpanel" aria-labelledby="tab-emotes">
   <div id="cards" class="controls">
@@ -486,6 +503,32 @@
       </div>
     </section>
   </div>
+  <div id="view-presets" class="view gallery" role="tabpanel" aria-labelledby="tab-presets" hidden>
+    <section class="result">
+      <h2>Escolha um estilo</h2>
+      <div id="pStyles" class="options" role="group" aria-label="Estilo"></div>
+      <div id="pList" class="presets" tabindex="0" aria-label="Modelos prontos"></div>
+    </section>
+    <section id="pEditor" class="result">
+      <h2>Editar: <span id="pName"></span></h2>
+      <div class="row">
+        <div><label for="pPhrase">Sua frase</label><input id="pPhrase" type="text" autocomplete="off"></div>
+        <div><label for="pFont">Letra</label><select id="pFont"></select></div>
+      </div>
+      <p id="pLost" class="note" hidden>A frase foi mudada à mão. Para trocar por aqui de novo, volte ao original.</p>
+      <label for="pText" class="tight">Ou edite tudo à vontade</label>
+      <textarea id="pText" spellcheck="false"></textarea>
+      <div id="pSymbols" class="options symbols" role="group" aria-label="Inserir símbolo"></div>
+      <p id="pLimit" class="warn" role="status"></p>
+      <div class="actions">
+        <button id="pCopy" class="primary" type="button">Copiar comentário</button>
+        <button id="pDownload" type="button">Baixar TXT</button>
+        <button id="pReset" type="button">Voltar ao original</button>
+        <span id="pStatus" role="status"></span>
+        <p class="stats"><span>Caracteres: <b id="pChars">0</b>/1000</span> <span id="pByteStat">Bytes: <b id="pBytes">0</b></span></p>
+      </div>
+    </section>
+  </div>
 </main>
 <footer><div class="divider"><svg class="px bow" viewBox="0 0 37 25" shape-rendering="crispEdges" aria-hidden="true"><path class="m" d="M6 7h2v1h-2zM29 7h2v1h-2zM8 8h2v1h-2zM27 8h2v1h-2zM10 9h2v1h-2zM25 9h2v1h-2zM12 10h2v1h-2zM23 10h2v1h-2z"/><path class="l" d="M3 1h4v1h-4zM30 1h4v1h-4zM2 2h1v1h-1zM7 2h3v1h-3zM27 2h3v1h-3zM34 2h1v1h-1zM2 3h1v1h-1zM10 3h1v1h-1zM26 3h1v1h-1zM34 3h1v1h-1zM1 4h1v1h-1zM11 4h1v1h-1zM25 4h1v1h-1zM35 4h1v1h-1zM1 5h1v1h-1zM12 5h1v1h-1zM24 5h1v1h-1zM35 5h1v1h-1zM1 6h1v1h-1zM13 6h1v1h-1zM23 6h1v1h-1zM35 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM16 7h5v1h-5zM22 7h1v1h-1zM35 7h1v1h-1zM1 8h1v1h-1zM15 8h2v1h-2zM20 8h2v1h-2zM35 8h1v1h-1zM2 9h1v1h-1zM16 9h1v1h-1zM20 9h1v1h-1zM34 9h1v1h-1zM2 10h1v1h-1zM16 10h1v1h-1zM20 10h1v1h-1zM34 10h1v1h-1zM2 11h1v1h-1zM15 11h2v1h-2zM20 11h2v1h-2zM34 11h1v1h-1zM2 12h1v1h-1zM11 12h4v1h-4zM16 12h1v1h-1zM20 12h1v1h-1zM22 12h4v1h-4zM34 12h1v1h-1zM3 13h2v1h-2zM7 13h4v1h-4zM15 13h7v1h-7zM26 13h4v1h-4zM32 13h2v1h-2zM5 14h2v1h-2zM14 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM30 14h2v1h-2zM13 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM13 16h1v1h-1zM16 16h1v1h-1zM20 16h1v1h-1zM23 16h1v1h-1zM12 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM11 18h1v1h-1zM15 18h1v1h-1zM21 18h1v1h-1zM25 18h1v1h-1zM10 19h1v1h-1zM15 19h1v1h-1zM21 19h1v1h-1zM26 19h1v1h-1zM10 20h1v1h-1zM14 20h1v1h-1zM22 20h1v1h-1zM26 20h1v1h-1zM9 21h1v1h-1zM14 21h1v1h-1zM22 21h1v1h-1zM27 21h1v1h-1zM8 22h1v1h-1zM13 22h1v1h-1zM23 22h1v1h-1zM28 22h1v1h-1zM8 23h1v1h-1zM11 23h3v1h-3zM23 23h3v1h-3zM28 23h1v1h-1zM7 24h4v1h-4zM26 24h4v1h-4z"/></svg></div>Projeto independente, sem vínculo com a Valve, dona da marca Steam. Sua coleção fica só neste navegador; as imagens vêm da Steam.</footer>
 
@@ -497,6 +540,118 @@
 /* O português é a chave; para mudar uma frase, altere o original e a chave aqui.
    {0} e {1} recebem valores. */
 const ENGLISH = {
+  "♡ Prontos pra copiar": "♡ Ready to copy",
+  "Escolha um estilo": "Pick a style",
+  "Estilo": "Style",
+  "Modelos prontos": "Ready-made designs",
+  "Editar:": "Edit:",
+  "Sua frase": "Your phrase",
+  "A frase foi mudada à mão. Para trocar por aqui de novo, volte ao original.": "The phrase was edited by hand. To change it here again, go back to the original.",
+  "Ou edite tudo à vontade": "Or edit everything freely",
+  "Inserir símbolo": "Insert symbol",
+  "Voltar ao original": "Back to original",
+  "Pode ser recusado: a Steam parece contar bytes, e letras especiais gastam mais. Use menos texto.": "May be rejected: Steam seems to count bytes, and special letters use more. Use less text.",
+  "Copiado ♡": "Copied ♡",
+  "Falhou": "Failed",
+  "Copiar": "Copy",
+  "Continuar": "Continue",
+  "Editar": "Edit",
+  "Todos": "All",
+  "Orkut brilhante": "Sparkly Orkut",
+  "Perfil brilhante": "Sparkly profile",
+  "passando pra deixar um oi": "just dropping by to say hi",
+  "Coração glitter": "Glitter heart",
+  "te adoro": "adore you",
+  "Chuva de glitter": "Glitter rain",
+  "deixei brilho na sua página": "left some sparkle on your page",
+  "Depoimento": "Testimonial",
+  "não aceita, é depoimento": "do not accept, it is a testimonial",
+  "Corações dançando": "Dancing hearts",
+  "amizade que vale ouro": "a friendship worth gold",
+  "Boa semana": "Good week",
+  "boa semana, estrelinha": "have a good week, little star",
+  "Só add com scrap": "Scrap before adding",
+  "só add com scrap": "leave a scrap before adding",
+  "Gótico delicado": "Delicate gothic",
+  "Cruz e estrelas": "Cross and stars",
+  "luz na escuridão": "light in the dark",
+  "Rosa": "Rose",
+  "toda rosa tem espinhos": "every rose has its thorns",
+  "Morcego": "Bat",
+  "boa noite, criatura": "good night, creature",
+  "Vela acesa": "Lit candle",
+  "uma vela por você": "a candle for you",
+  "Renda": "Lace",
+  "doce melancolia": "sweet melancholy",
+  "Moldura vitoriana": "Victorian frame",
+  "Castelo à meia-noite": "Midnight castle",
+  "te espero à meia-noite": "meet me at midnight",
+  "Fofinho": "Cute",
+  "Lacinho": "Little bow",
+  "feito com carinho": "made with love",
+  "Moranguinho": "Strawberry",
+  "um docinho pra você": "a little treat for you",
+  "Gatinho": "Kitty",
+  "miau, gostei do seu perfil": "meow, i like your profile",
+  "Fantasminha": "Little ghost",
+  "buu, só vim dar um oi": "boo, just came to say hi",
+  "Coelhinho tímido": "Shy bunny",
+  "oi, posso ficar aqui?": "hi, can i stay here?",
+  "Abraço": "Hug",
+  "abraço bem apertado": "a big tight hug",
+  "Cartinha": "Little letter",
+  "você tem uma cartinha": "you have got a letter",
+  "Romântico": "Romantic",
+  "Coração com asas": "Winged heart",
+  "voa comigo": "fly with me",
+  "Bilhete": "Love note",
+  "pensei em você hoje": "i thought of you today",
+  "Beijo": "Kiss",
+  "um beijo e boa noite": "a kiss and good night",
+  "dona do meu coração": "owner of my heart",
+  "Fio do destino": "Thread of fate",
+  "ligados pelo mesmo fio": "tied by the same thread",
+  "Céu e lua": "Sky and moon",
+  "Lua crescente": "Crescent moon",
+  "boa noite, lua": "good night, moon",
+  "Borboleta": "Butterfly",
+  "leve como a noite": "light as the night",
+  "faça um pedido": "make a wish",
+  "Céu aberto": "Open sky",
+  "olha pro céu hoje": "look up at the sky tonight",
+  "Estrela cadente": "Shooting star",
+  "passei rapidinho por aqui": "just passing by",
+  "Linha fina": "Thin line",
+  "bom te ver por aqui": "good to see you here",
+  "Entre estrelas": "Between stars",
+  "sem pressa": "no rush",
+  "Colchetes": "Brackets",
+  "modo silencioso": "quiet mode",
+  "passei por aqui": "i was here",
+  "Citação": "Quote",
+  "menos ruído, mais estrelas": "less noise, more stars",
+  "Controle": "Controller",
+  "+rep, jogou muito": "+rep, great player",
+  "Espada": "Sword",
+  "gg, belo duelo": "gg, nice duel",
+  "Cartão de rep": "Rep card",
+  "gente boa e joga bem": "friendly and skilled",
+  "Carregando": "Loading",
+  "carregando amizade": "loading friendship",
+  "Vidas": "Lives",
+  "só mais uma partida": "just one more match",
+  "Conquista": "Achievement",
+  "conquista: visitou meu perfil": "achievement: visited my profile",
+  "Festas": "Holidays",
+  "Árvore de Natal": "Christmas tree",
+  "feliz natal": "merry christmas",
+  "Presente": "Gift",
+  "um presentinho pra você": "a little gift for you",
+  "Neve": "Snow",
+  "boas festas": "happy holidays",
+  "Ano novo": "New year",
+  "feliz ano novo": "happy new year",
+  "feliz aniversário": "happy birthday",
   "✎ Pincel": "✎ Brush",
   "Pintar": "Paint",
   "Apagar": "Erase",
@@ -2208,6 +2363,340 @@ const textEditor = createEditor({
 });
 renderText();
 
+/* ---------- Modelos prontos ---------- */
+
+/* Ilustrações próprias, em pontinhos braille. */
+const ART = {
+  bow: `⠀⡤⠖⠲⠤⣄⠀⠀⠀⠀⠀⠀⠀⠀⣠⠤⠖⠲⢤
+⠀⡇⠀⠰⠦⣬⣙⢦⡀⠀⠀⢀⡴⣋⣥⠴⠆⠀⢸
+⠈⡇⠀⠀⠀⠀⠉⢓⣷⣿⣿⣾⡚⠉⠀⠀⠀⠀⢸⠁
+⠀⢷⣀⣀⣠⠴⠚⢩⠞⡿⢿⠳⡍⠓⠦⣄⣀⣀⡾
+⠀⠀⠀⠀⠀⠀⣰⠋⢰⠇⠸⡆⠙⣆
+⠀⠀⠀⢀⣠⠞⠁⢠⠏⠀⠀⠹⡄⠈⠳⣄⡀
+⠀⠀⠰⠿⠶⣄⢠⠏⠀⠀⠀⠀⠹⡄⣠⠶⠿⠆
+⠀⠀⠀⠀⠀⠙⠋⠀⠀⠀⠀⠀⠀⠙⠋`,
+  heart: `⠀⠀⠀⠀⣀⣀⡀⠀⠀⠀⢀⣀⣀⠀⠀⣠⣄
+⠀⠀⢰⠟⣉⣽⣿⣶⣀⣶⣿⣿⣿⣿⡆⠙⠋
+⠀⠀⣿⣰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⠀⠀⠸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠇
+⠀⠀⠀⠹⣿⣿⣿⣿⣿⣿⣿⣿⣿⠏
+⠀⠀⠀⠀⠈⠻⣿⣿⣿⣿⣿⠟⠁
+⠰⠆⠀⠀⠀⠀⠈⠙⠿⠋⠁`,
+  wings: `⢰⠖⠒⠶⢤⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⡤⠶⠒⠲⡆
+⠈⣇⠀⠰⢤⣌⠳⣄⠀⣴⣶⣶⣄⣠⣶⣶⣦⠀⣠⠞⣡⡤⠆⠀⣸⠁
+⠀⠈⣷⠆⠀⠈⠙⢮⠻⣿⣿⣿⣿⣿⣿⣿⣿⠟⡵⠋⠁⠀⠰⣾⠁
+⠀⠀⠙⢦⣀⣀⠀⠀⠀⠻⣿⣿⣿⣿⣿⣿⠟⠀⠀⠀⣀⣀⡴⠋
+⠀⠀⠀⠀⠘⠧⣄⣠⡤⠀⠙⠿⣿⣿⠿⠋⠀⢤⣄⣠⡼⠃
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠁`,
+  moon: `⠀⠀⠀⠀⢀⣠⣤⠄⠀⠀⠀⠀⠀⠀⠀⠀⣀⡀
+⠀⠀⣠⣾⣿⡟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠁
+⠀⣼⣿⣿⣿⠀⠀⠀⠀⢀⣀⣿⣀⡀
+⢸⣿⣿⣿⣿⠀⠀⠀⠀⠈⠉⣿⠉⠁
+⢸⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀
+⠀⢻⣿⣿⣿⣿⣷⣄⣀⠀⠀⠀⣀⡀⠀⠉
+⠀⠀⠙⢿⣿⣿⣿⣿⣿⣿⣿⡿⠛⠷
+⠀⠀⠀⠀⠈⠙⠛⠛⠛⠋⠁`,
+  cross: `⠀⠀⣀⠀⠀⠀⠀⢠⣶⡄⠀⠀⠀⠀⣀
+⠀⠀⠉⠀⠀⠀⠸⢿⣿⡿⠇⠀⠀⠀⠉
+⠀⠀⠀⢠⣤⢠⠞⠉⣿⠉⠳⡄⣤⡄
+⠀⠀⢾⣿⣿⣿⠶⢾⣿⡷⠶⣿⣿⣿⡷
+⠀⠀⠀⠘⠛⠘⢦⣀⣿⣀⡴⠃⠛⠃
+⠀⠀⠀⠀⠀⠀⠀⠈⣿⠁
+⠀⠀⣤⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⣤
+⠀⠀⠀⠀⠀⠀⢠⣤⣿⣤⡄
+⠀⠀⠀⠀⠀⠀⠈⠹⣿⠏⠁`,
+  rose: `⠀⠀⠀⠀⢀⣠⠴⠶⠦⢄⡀
+⠀⠀⠀⢠⡟⣵⠟⣛⣛⢷⣌⠄
+⠀⠀⠀⣿⡜⣿⣘⢏⣿⠆⣿⣶
+⠀⠀⠀⠘⣿⣮⣝⣛⣭⣾⣿⠃
+⠀⠀⠀⠀⠈⠙⠻⣿⠟⠋⠁
+⠀⠀⠀⠀⠀⠀⠀⢻⢀⣴⣾⣿⣿⠃
+⠀⠐⣶⣶⣤⣀⠀⢸⠿⠿⠿⠛⠁
+⠀⠀⠈⠻⠿⣿⣷⣼
+⠀⠀⠀⠀⠀⠀⠐⠃`,
+  bat: `⠀⠀⠀⢀⣠⣴⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣦⣄⡀
+⠀⠀⣴⣿⣿⣿⣧⡀⠀⢸⣧⣼⡇⠀⢀⣼⣿⣿⣿⣦
+⠀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣽⣯⣿⣿⣿⣿⣿⣿⣿⣿⣷
+⠸⠋⠉⠙⡿⠛⠛⢿⡿⣿⣿⣿⣿⢿⡿⠛⠛⢿⠋⠉⠙⠇
+⠀⠀⠀⠀⠀⠀⠀⠈⠀⠀⠹⠏⠀⠀⠁`,
+  butterfly: `⢠⡖⠒⠲⠦⣄⠀⢠⡀⠀⠀⢀⡄⠀⣠⠴⠖⠒⢲⡄
+⠸⡇⠐⠲⠦⣌⡙⢦⠙⡄⢠⠋⡴⠋⣡⠴⠖⠂⢸⠇
+⠀⠹⣄⠐⠂⠀⠙⢮⢳⣹⣏⡞⡵⠋⠀⠐⠂⣠⠏
+⠀⠀⠈⠙⠲⠦⣤⣤⣤⣿⣿⣤⣤⣤⠴⠖⠋⠁
+⠀⠀⠀⢀⡴⢋⠉⠉⠉⣽⣯⠉⠉⠉⡙⢦⡀
+⠀⠀⠀⣾⠀⠻⠃⢀⡼⠹⠏⢧⡀⠘⠟⠀⣷
+⠀⠀⠀⠙⠦⠤⠖⠋⠀⠀⠀⠀⠙⠲⠤⠴⠋`,
+  cat: `⠀⠀⠀⣄⡀⠀⠀⠀⠀⠀⢀⣠
+⠀⠀⠀⣿⣿⣦⣤⣶⣤⣴⣿⣿
+⠀⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⠀⠀⠀⢿⣧⣭⣼⠿⣧⣭⣼⡿
+⠀⠀⠀⠈⢻⣿⣿⣿⣿⣿⡟⠁
+⠀⠀⠀⢠⣾⣿⠛⠿⠛⣿⣷⡄⠀⠀⣤⡀
+⠀⠀⠀⣿⣿⣿⣄⠀⣠⣿⣿⣿⠀⠀⠈⣿
+⠀⠀⠸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⣤⣴⠟
+⠀⠀⠀⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉`,
+  candle: `⠀⢀⡀⠀⠀⢀⣾⣷⡀⠀⠀⢀⡀
+⠀⠈⠁⠀⠀⢸⣟⣻⡇⠀⠀⠈⠁
+⠀⠀⠀⠀⠀⠀⢹⡏
+⠀⠀⠀⠀⠀⣿⢻⡟⣿
+⠀⠀⠀⠀⠀⣿⣸⡇⣿
+⠀⠀⠀⠀⠀⣿⣿⣧⣿
+⠀⠐⢦⣀⡀⠿⠿⠿⠿⢀⣀⡴⠂
+⠀⠀⠀⠉⠉⠛⠛⠛⠛⠉⠉`,
+  tree: `⠀⠀⠀⠀⠀⠀⠀⣀⣶⣀
+⠀⢠⡄⠀⠀⠀⠀⠉⣿⠉⠀⠀⠀⠀⠰⠆
+⠀⠀⠀⠀⠀⠀⢀⣴⣿⣦⡀
+⠀⠀⠀⠀⠀⠀⢛⣛⣛⣫⡐⠂⠀⠀⠀⢠⡄
+⠘⠃⠀⠀⣠⣶⣿⣿⣿⣯⣽⡶⢀
+⠀⠀⠀⠀⢀⣀⣚⣛⣛⣫⣴⣤⡀
+⠀⠀⠠⠾⠿⠿⠿⢿⣿⡿⠿⠿⠿⠷⠄
+⠀⠀⠀⠀⠀⠀⠀⢸⣿⡇`,
+  pad: `⠀⠀⢀⣴⣾⡿⢿⣿⣿⣿⣿⣿⣿⢿⡿⣷⣦⡀
+⠀⢀⣾⣿⣏⡁⢈⣹⣿⣽⣯⣿⣧⠀⠀⣼⣿⣷⡀
+⠀⣼⣿⣿⣿⣷⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧
+⠀⣿⣿⣿⣿⡿⠛⠛⠛⠛⠛⠛⠛⠛⢿⣿⣿⣿⣿
+⠀⢿⣿⣿⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠈⠻⣿⣿⡿
+⠀⠀⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉`,
+  ghost: `⠀⠀⠀⠀⢀⣠⠤⠤⠤⣄⡀
+⠀⠀⢠⠞⠉⠀⠀⠀⠀⠀⠉⠳⡄⠀⠀⠰⣿⠆
+⠀⢀⡏⠀⠀⣀⠀⠀⠀⣀⠀⠀⢹⡀
+⠀⢸⡇⠀⠀⠉⠀⠀⠀⠉⠀⠀⢸⡇
+⠀⢸⡇⠀⠀⠀⠸⣿⠇⠀⠀⠀⢸⡇⠀⠛
+⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡇
+⠀⢸⣧⠖⢦⡀⣠⠶⣄⢀⡴⠲⣼⡇
+⠀⠀⠀⠀⠀⠙⠁⠀⠈⠋`,
+  berry: `⠀⠀⠀⠀⢤⣀⣠⣶⣄⣀⡤
+⠀⠀⠀⠀⠠⠾⠿⠿⠿⠷⠄
+⠀⠀⣴⣾⣿⣿⣿⣶⣿⣿⣿⣷⣦
+⠀⢸⣿⣏⣹⣿⣏⣹⣿⣏⣹⣿⣿⡇
+⠀⠘⣿⣿⣿⣛⣿⣿⣛⣿⣿⣉⣿⠃
+⠀⠀⠘⢿⣿⣿⡟⢻⣿⠛⣿⡿⠃
+⠀⠀⠀⠈⠻⣿⣿⣿⣿⣿⠟⠁
+⠀⠀⠀⠀⠀⠈⠙⠛⠋⠁`,
+  gift: `⠀⠀⠀⢀⡀⠀⠀⠀⠀⠀⠀⢀⡀
+⠀⠀⢰⡏⠉⠓⢦⡀⢀⡴⠚⠉⢹⡆⠀⠘⠃
+⠀⠀⠀⠙⠲⠤⢤⣷⣾⡤⠤⠖⠋
+⠀⠀⣿⣿⣿⣿⣿⢸⡇⣿⣿⣿⣿⣿
+⠀⠀⠉⣭⣭⣭⣭⢨⡅⣭⣭⣭⣭⠉
+⠀⠀⠀⣿⣿⣿⣿⢸⡇⣿⣿⣿⣿
+⠀⠀⠀⣿⣿⣿⣿⢸⡇⣿⣿⣿⣿
+⠀⠀⠀⠛⠛⠛⠛⠘⠃⠛⠛⠛⠛`,
+  sword: `⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡀
+⠀⠀⠀⣠⣄⠀⠀⠀⠀⠀⠀⢀⣴⢿⣿⠁
+⠀⠀⠀⠙⠋⠀⠀⠀⠀⢀⣴⢟⣵⠟⠁
+⠀⠀⠀⠀⠀⠀⠀⢀⣴⢟⣵⠟⠁
+⠀⠀⠀⣤⣄⢀⣴⣟⣵⠟⠁
+⠀⠀⠀⠈⢻⣷⣝⠟⠁
+⠀⢀⣀⣴⠟⠉⠻⣷⠀⠀⠀⠀⠀⣤
+⠀⠺⡿⠇`
+};
+
+/* Cada estilo: nome e modelos. Cada modelo: nome, frase, letra (LETTERS), arte com {t} no lugar da frase
+   e, se houver, a ilustração (ART) que vem acima. */
+const PRESETS = {
+  orkut: [t("Orkut brilhante"), [
+    [t("Perfil brilhante"), t("passando pra deixar um oi"), "script", "★·.·´¯`·.·★·.·´¯`·.·★\n{t}\n★·.·´¯`·.·★·.·´¯`·.·★"],
+    [t("Coração glitter"), t("te adoro"), "script", "·.¸¸.·♡ {t} ♡·.¸¸.·", "heart"],
+    [t("Chuva de glitter"), t("deixei brilho na sua página"), "script", "✧･ﾟ: *✧･ﾟ:* ♡ *:･ﾟ✧*:･ﾟ✧\n{t}\n✧･ﾟ: *✧･ﾟ:* ♡ *:･ﾟ✧*:･ﾟ✧"],
+    [t("Depoimento"), t("não aceita, é depoimento"), "italic", "»»───── ♥ ─────««\n{t}\n»»───── ♥ ─────««"],
+    [t("Corações dançando"), t("amizade que vale ouro"), "script", "♥·.¸¸.·♡·.¸¸.·♥·.¸¸.·♡\n{t}\n♡·.¸¸.·♥·.¸¸.·♡·.¸¸.·♥"],
+    [t("Boa semana"), t("boa semana, estrelinha"), "sans", "☆.｡.:*･ﾟ☆.｡.:*･ﾟ☆\n(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧\n{t}\n☆.｡.:*･ﾟ☆.｡.:*･ﾟ☆"],
+    [t("Só add com scrap"), t("só add com scrap"), "bubble", "♡´¯`·.¸¸.·´¯`♡\n{t}\n♡´¯`·.¸¸.·´¯`♡"]
+  ]],
+  gothic: [t("Gótico delicado"), [
+    [t("Cruz e estrelas"), t("luz na escuridão"), "gothic", "† ⋆ {t} ⋆ †", "cross"],
+    [t("Rosa"), t("toda rosa tem espinhos"), "gothic", "☾ {t} ☽", "rose"],
+    [t("Morcego"), t("boa noite, criatura"), "gothic", "⋆ ☾ {t} ☽ ⋆", "bat"],
+    [t("Vela acesa"), t("uma vela por você"), "script", "✟ {t} ✟", "candle"],
+    [t("Renda"), t("doce melancolia"), "script", "❦ ┈┈┈┈┈ ✟ ┈┈┈┈┈ ❦\n{t}\n❦ ┈┈┈┈┈ ✟ ┈┈┈┈┈ ❦"],
+    [t("Moldura vitoriana"), t("memento mori"), "gothic", "╔═════ ✟ ═════╗\n⋆ {t} ⋆\n╚═════ ✟ ═════╝"],
+    [t("Castelo à meia-noite"), t("te espero à meia-noite"), "gothic", "☾ ･ﾟ⋆ ✟ ⋆･ﾟ ☽\n{t}\n━━━━ † ✧ † ━━━━"]
+  ]],
+  cute: [t("Fofinho"), [
+    [t("Lacinho"), t("feito com carinho"), "script", "♡ {t} ♡", "bow"],
+    [t("Moranguinho"), t("um docinho pra você"), "script", "˚ ♡ {t} ♡ ˚", "berry"],
+    [t("Gatinho"), t("miau, gostei do seu perfil"), "caps", "♡ {t} ♡", "cat"],
+    [t("Fantasminha"), t("buu, só vim dar um oi"), "bubble", "♡ {t}", "ghost"],
+    [t("Coelhinho tímido"), t("oi, posso ficar aqui?"), "normal", " (\\(\\\n ( -.-)  ♡\n o_(\")(\")\n{t}"],
+    [t("Abraço"), t("abraço bem apertado"), "script", "˚ ♡ ⋆｡˚ ♡ ⋆｡˚ ♡\n(づ｡◕‿‿◕｡)づ\n{t}\n˚ ♡ ⋆｡˚ ♡ ⋆｡˚ ♡"],
+    [t("Cartinha"), t("você tem uma cartinha"), "normal", "╭───── ♡ ─────╮\n✉ {t}\n╰───── ♡ ─────╯"]
+  ]],
+  love: [t("Romântico"), [
+    [t("Coração com asas"), t("voa comigo"), "script", "⋆ ♡ {t} ♡ ⋆", "wings"],
+    [t("Bilhete"), t("pensei em você hoje"), "script", "♡ ─────── ♡\n{t}\n♡ ─────── ♡"],
+    [t("Beijo"), t("um beijo e boa noite"), "script", "( ˘ ³˘)♥\n{t}\n♡ ♥ ♡ ♥ ♡"],
+    [t("Realeza"), t("dona do meu coração"), "gothic", "꧁ ♡ {t} ♡ ꧂"],
+    [t("Fio do destino"), t("ligados pelo mesmo fio"), "italic", "♡╌╌╌╌╌╌╌╌╌╌╌╌♡\n{t}\n♡╌╌╌╌╌╌╌╌╌╌╌╌♡"]
+  ]],
+  night: [t("Céu e lua"), [
+    [t("Lua crescente"), t("boa noite, lua"), "script", "☾ ⋆ {t} ⋆ ☽", "moon"],
+    [t("Borboleta"), t("leve como a noite"), "script", "⋆｡°✩ {t} ✩°｡⋆", "butterfly"],
+    [t("Estrelas penduradas"), t("faça um pedido"), "script", "┊⠀┊⠀┊⠀┊\n┊⠀┊⠀┊⠀★\n┊⠀┊⠀☆\n┊⠀✧\n⋆ {t}"],
+    [t("Céu aberto"), t("olha pro céu hoje"), "italic", "⠀⠀✦⠀⠀⠀⋆⠀⠀⠀⠀☾\n⋆⠀⠀⠀⠀✧⠀⠀⠀⋆\n{t}\n⠀⠀⋆⠀⠀⠀⠀✦⠀⠀⠀✧"],
+    [t("Estrela cadente"), t("passei rapidinho por aqui"), "italic", "⠀⠀⠀⠀⠀⠀⠀⠀⋆⠀⠀✧\n✦ ･ﾟ: * ･ﾟ: * ･ﾟ\n{t}\n⠀⠀✧⠀⠀⠀⠀⠀⋆"]
+  ]],
+  simple: [t("Minimalista"), [
+    [t("Linha fina"), t("bom te ver por aqui"), "caps", "──── ⋆ ────\n{t}\n──── ⋆ ────"],
+    [t("Entre estrelas"), t("sem pressa"), "wide", "⋆ {t} ⋆"],
+    [t("Colchetes"), t("modo silencioso"), "mono", "『 {t} 』"],
+    [t("Setinha"), t("passei por aqui"), "italic", "╰┈➤ {t}"],
+    [t("Citação"), t("menos ruído, mais estrelas"), "italic", "❝ {t} ❞\n· · ─ ✧ ─ · ·"]
+  ]],
+  game: [t("Gamer"), [
+    [t("Controle"), t("+rep, jogou muito"), "sans", "✦ {t} ✦", "pad"],
+    [t("Espada"), t("gg, belo duelo"), "gothic", "⚔ {t} ⚔", "sword"],
+    [t("Cartão de rep"), t("gente boa e joga bem"), "mono", "╔═══ ★ +rep ★ ═══╗\n{t}\n╚═══ ★★★★★ ═══╝"],
+    [t("Carregando"), t("carregando amizade"), "mono", "{t}\n▰▰▰▰▰▰▰▱▱▱ 70%"],
+    [t("Vidas"), t("só mais uma partida"), "mono", "♥♥♥♥♡\n{t}"],
+    [t("Conquista"), t("conquista: visitou meu perfil"), "sans", "┌──────────────┐\n★ {t}\n└──────────────┘"]
+  ]],
+  party: [t("Festas"), [
+    [t("Árvore de Natal"), t("feliz natal"), "script", "⋆ ♡ {t} ♡ ⋆", "tree"],
+    [t("Presente"), t("um presentinho pra você"), "script", "✧ {t} ✧", "gift"],
+    [t("Neve"), t("boas festas"), "gothic", "❄⠀⠀･⠀⠀❅⠀⠀⋆⠀⠀❆\n･⠀⠀❆⠀⠀･⠀⠀❄\n{t}\n❅⠀⠀⋆⠀⠀❄⠀⠀･⠀⠀❅"],
+    [t("Ano novo"), t("feliz ano novo"), "script", "✧･ﾟ: *✧･ﾟ:* ✦ *:･ﾟ✧*:･ﾟ✧\n{t}\n★ ☆ ★ ☆ ★ ☆ ★ ☆ ★"],
+    [t("Aniversário"), t("feliz aniversário"), "script", "☆*:.｡.o(≧▽≦)o.｡.:*☆\n{t}\n♡ ✧ ♡ ✧ ♡ ✧ ♡"]
+  ]]
+};
+const MODELS = Object.entries(PRESETS).flatMap(([style, [, items]]) => items.map(([name, phrase, font, frame, art], i) =>
+  ({ id: `${style}-${i}`, style, name, phrase, font, base: art ? `${ART[art]}\n${frame}` : frame })));
+const SYMBOLS = [..."✦✧⋆★☆♡♥☾☽✟†❦❄♪ツ─·"];
+const MARK = "{t}";
+
+/* As edições ficam guardadas por modelo; os originais nunca mudam. */
+function loadGallery() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(`${STORE}-presets`)) || {}; } catch { /* sem dados salvos */ }
+  const drafts = Object.entries(saved.drafts || {}).filter(([id, draft]) => MODELS.some(model => model.id === id) &&
+    typeof draft?.base === "string" && typeof draft.phrase === "string" && Object.hasOwn(LETTERS, draft.font));
+  return {
+    style: Object.hasOwn(PRESETS, saved.style) ? saved.style : "all",
+    current: MODELS.some(model => model.id === saved.current) ? saved.current : MODELS[0].id,
+    drafts: Object.fromEntries(drafts)
+  };
+}
+const gallery = loadGallery();
+const currentModel = () => MODELS.find(model => model.id === gallery.current);
+const currentDraft = () => gallery.drafts[gallery.current] || currentModel();
+const fillModel = ({ base, phrase, font }) => base.replace(MARK, () => changeLetters(phrase, font));
+
+function saveGallery() {
+  try { localStorage.setItem(`${STORE}-presets`, JSON.stringify(gallery)); } catch { /* segue sem salvar */ }
+}
+
+function changeDraft(changes) {
+  const { base, phrase, font } = currentDraft();
+  const isNew = !gallery.drafts[gallery.current];
+  gallery.drafts[gallery.current] = { base, phrase, font, ...changes };
+  saveGallery();
+  renderEditor();
+  if (isNew) renderPresets();
+}
+
+/* Descobre onde a frase ficou depois de uma edição livre: antes ou depois dela, o resto não mudou. */
+function readFreeText(value) {
+  const draft = currentDraft();
+  const [before, after] = draft.base.split(MARK);
+  if (after === undefined) return value;
+  const words = changeLetters(draft.phrase, draft.font);
+  if (value.startsWith(before + words)) return before + MARK + value.slice((before + words).length);
+  if (value.endsWith(words + after)) return value.slice(0, value.length - (words + after).length) + MARK + after;
+  return value;
+}
+
+function renderEditor() {
+  const draft = currentDraft();
+  const value = fillModel(draft);
+  const text = keepSpaces(value);
+  const lost = !draft.base.includes(MARK);
+  $("pName").textContent = currentModel().name;
+  if ($("pText").value !== value) $("pText").value = value;
+  if ($("pPhrase").value !== draft.phrase) $("pPhrase").value = draft.phrase;
+  $("pFont").value = draft.font;
+  $("pPhrase").disabled = $("pFont").disabled = lost;
+  $("pLost").hidden = !lost;
+  $("pReset").disabled = !gallery.drafts[gallery.current];
+  const bytes = new TextEncoder().encode(text).length;
+  $("pChars").textContent = [...text].length;
+  $("pBytes").textContent = bytes;
+  $("pByteStat").classList.toggle("over", bytes > LIMIT);
+  $("pLimit").textContent = bytes > LIMIT ? t("Pode ser recusado: a Steam parece contar bytes, e letras especiais gastam mais. Use menos texto.") : "";
+  $("pCopy").disabled = $("pDownload").disabled = !text.trim();
+  $("pStatus").textContent = "";
+}
+
+function openModel(id) {
+  gallery.current = id;
+  saveGallery();
+  renderEditor();
+  renderPresets();
+  // No celular, rola até o editor sem abrir o teclado por cima dele.
+  if (matchMedia("(max-width: 860px)").matches) $("pEditor").scrollIntoView();
+  else $(currentDraft().base.includes(MARK) ? "pPhrase" : "pText").focus({ preventScroll: true });
+}
+
+async function copyModel(model, copyButton) {
+  const status = { textContent: "" };
+  await copyText(keepSpaces(fillModel(model)), status);
+  $("pStatus").textContent = status.textContent; // também anuncia para leitores de tela
+  copyButton.textContent = status.textContent === t("Copiado.") ? t("Copiado ♡") : t("Falhou");
+  setTimeout(() => { copyButton.textContent = t("Copiar"); }, 1500);
+}
+
+function presetCard(model) {
+  const card = document.createElement("article");
+  card.className = "preset";
+  card.classList.toggle("current", model.id === gallery.current);
+  const art = document.createElement("pre");
+  art.textContent = keepSpaces(fillModel(model));
+  const name = document.createElement("h4");
+  name.textContent = model.name;
+  const copy = button(t("Copiar"), () => copyModel(model, copy));
+  const edit = button(gallery.drafts[model.id] ? t("Continuar") : t("Editar"), () => openModel(model.id));
+  copy.setAttribute("aria-describedby", name.id = `name-${model.id}`);
+  edit.setAttribute("aria-describedby", name.id);
+  const bar = document.createElement("footer");
+  bar.append(name, copy, edit);
+  card.append(art, bar);
+  return card;
+}
+
+function renderPresets() {
+  const pick = style => { gallery.style = style; saveGallery(); renderPresets(); $("pList").scrollTop = 0; };
+  const styles = [["all", [t("Todos")]], ...Object.entries(PRESETS)];
+  replaceButtons($("pStyles"), styles.map(([key, [name]]) => button(name, () => pick(key), gallery.style === key)));
+  const top = $("pList").scrollTop;
+  $("pList").replaceChildren(...Object.entries(PRESETS)
+    .filter(([style]) => gallery.style === "all" || gallery.style === style)
+    .flatMap(([style, [name]]) => {
+      const title = document.createElement("h3");
+      title.textContent = `⋆ ${name}`;
+      return [title, ...MODELS.filter(model => model.style === style).map(presetCard)];
+    }));
+  $("pList").scrollTop = top;
+}
+
+$("pFont").append(...Object.entries(LETTERS).map(([value, [name]]) => new Option(name, value)));
+$("pPhrase").addEventListener("input", () => changeDraft({ phrase: $("pPhrase").value }));
+$("pFont").addEventListener("change", () => changeDraft({ font: $("pFont").value }));
+$("pText").addEventListener("input", () => changeDraft({ base: readFreeText($("pText").value) }));
+$("pSymbols").append(...SYMBOLS.map(symbol => button(symbol, () => {
+  const field = $("pText");
+  field.setRangeText(symbol, field.selectionStart, field.selectionEnd, "end");
+  field.focus({ preventScroll: true });
+  changeDraft({ base: readFreeText(field.value) });
+})));
+$("pReset").addEventListener("click", () => {
+  delete gallery.drafts[gallery.current];
+  saveGallery();
+  renderEditor();
+  renderPresets();
+});
+$("pCopy").addEventListener("click", () => copyText(keepSpaces($("pText").value), $("pStatus")));
+$("pDownload").addEventListener("click", () => downloadText(keepSpaces($("pText").value), $("pStatus")));
+renderEditor();
+renderPresets();
+
 /* ---------- Rastro de glitter ---------- */
 
 /* Reaproveita um grupo fixo de símbolos. Só com mouse, e nunca para quem pediu menos movimento. */
@@ -2241,8 +2730,9 @@ addEventListener("pointermove", ({ clientX: x, clientY: y, pointerType }) => {
   ], { duration: 900, easing: "ease-out" });
 }, { passive: true });
 
-/* ---------- Abas dos dois geradores ---------- */
+/* ---------- Abas ---------- */
 
+const HASHES = { "tab-text": "#texto", "tab-presets": "#prontos" };
 const views = [...$("views").children];
 function openView(tab) {
   for (const item of views) {
@@ -2255,16 +2745,17 @@ function openView(tab) {
 for (const tab of views) {
   tab.addEventListener("click", () => {
     openView(tab);
-    history.replaceState(null, "", tab.id === "tab-text" ? "#texto" : location.pathname + location.search);
+    history.replaceState(null, "", HASHES[tab.id] || location.pathname + location.search);
   });
   tab.addEventListener("keydown", event => {
     if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-    const other = views.find(item => item !== tab);
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    const other = views[(views.indexOf(tab) + step + views.length) % views.length];
     other.click();
     other.focus();
   });
 }
-openView($(location.hash === "#texto" ? "tab-text" : "tab-emotes"));
+openView($(Object.keys(HASHES).find(id => HASHES[id] === location.hash) || "tab-emotes"));
 </script>
 </body>
 </html>
