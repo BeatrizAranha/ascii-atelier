@@ -191,6 +191,8 @@
   .preset footer { width: auto; max-width: none; display: flex; align-items: center; gap: 6px; margin: 0; padding: 7px 8px; border-top: 1px solid var(--line); text-align: left; }
   .preset h4 { flex: 1; min-width: 0; margin: 0; color: var(--muted); font-size: 13px; font-weight: 400; }
   .preset button { padding: 3px 8px; font-size: 13px; }
+  #pMine { align-items: center; }
+  .preset.empty pre { color: var(--muted); }
   .tight { margin: 0; }
   #pText { flex: 1; min-height: 220px; resize: none; line-height: 1.35; }
   .symbols { gap: 4px; }
@@ -208,7 +210,7 @@
   }
   @media (max-width: 860px) {
     .view, .gallery { grid-template-columns: minmax(0, 1fr); }
-    .views { flex-wrap: wrap; }
+    .views { display: grid; grid-template-columns: 1fr 1fr; }
     #pEditor { scroll-margin-top: 10px; }
     /* No celular, mostra o título e a personagem em vez de encolher o banner inteiro. */
     .strip { flex-direction: column; text-align: center; }
@@ -259,6 +261,7 @@
     <button id="tab-emotes" type="button" role="tab" aria-controls="view-emotes">✦ Com emoticons</button>
     <button id="tab-text" type="button" role="tab" aria-controls="view-text">⋆ Só texto e símbolos</button>
     <button id="tab-presets" type="button" role="tab" aria-controls="view-presets">♡ Prontos pra copiar</button>
+    <button id="tab-memes" type="button" role="tab" aria-controls="view-presets">ツ Memes</button>
   </div>
   <div id="view-emotes" class="view" role="tabpanel" aria-labelledby="tab-emotes">
   <div id="cards" class="controls">
@@ -507,16 +510,20 @@
     <section class="result">
       <h2>Escolha um estilo</h2>
       <div id="pStyles" class="options" role="group" aria-label="Estilo"></div>
+      <div id="pMine" class="inline" hidden>
+        <button id="pPaste" type="button">+ Colar um meme meu</button>
+        <p class="note">Os que você colar ficam só neste navegador.</p>
+      </div>
       <div id="pList" class="presets" tabindex="0" aria-label="Modelos prontos"></div>
     </section>
     <section id="pEditor" class="result">
       <h2>Editar: <span id="pName"></span></h2>
-      <div class="row">
+      <div id="pWords" class="row">
         <div><label for="pPhrase">Sua frase</label><input id="pPhrase" type="text" autocomplete="off"></div>
         <div><label for="pFont">Letra</label><select id="pFont"></select></div>
       </div>
       <p id="pLost" class="note" hidden>A frase foi mudada à mão. Para trocar por aqui de novo, volte ao original.</p>
-      <label for="pText" class="tight">Ou edite tudo à vontade</label>
+      <label id="pTextLabel" for="pText" class="tight">Ou edite tudo à vontade</label>
       <textarea id="pText" spellcheck="false"></textarea>
       <div id="pSymbols" class="options symbols" role="group" aria-label="Inserir símbolo"></div>
       <p id="pLimit" class="warn" role="status"></p>
@@ -540,6 +547,82 @@
 /* O português é a chave; para mudar uma frase, altere o original e a chave aqui.
    {0} e {1} recebem valores. */
 const ENGLISH = {
+  "+ Colar um meme meu": "+ Paste my own meme",
+  "Os que você colar ficam só neste navegador.": "What you paste stays in this browser only.",
+  "Meus memes": "My memes",
+  "Meu meme {0}": "My meme {0}",
+  "Cole ou escreva seu meme aqui": "Paste or type your meme here",
+  "Excluir": "Delete",
+  "Vazio: cole na caixa de edição.": "Empty: paste into the editing box.",
+  "Excluir este meme da sua coleção?": "Delete this meme from your collection?",
+  "☑ só mais uma partida\n☒ {t}": "☑ just one more match\n☒ {t}",
+  "247 jogos na biblioteca\n(－‸ლ) {t}": "247 games in the library\n(－‸ლ) {t}",
+  "┌── PROCURA-SE ──┐\n{t}\n└── recompensa: +rep ──┘": "┌── WANTED ──┐\n{t}\n└── reward: +rep ──┘",
+  "▓▓ GAME OVER ▓▓\n{t}\n▶ continuar? 9… 8… 7…": "▓▓ GAME OVER ▓▓\n{t}\n▶ continue? 9… 8… 7…",
+  "══ ★ CERTIFICADO ★ ══\n{t}\n══ ✍ assinado: eu ══": "══ ★ CERTIFICATE ★ ══\n{t}\n══ ✍ signed: me ══",
+  "Carinhas em pontinhos": "Dotted faces",
+  "Gato julgando": "Judging cat",
+  "hm. sei.": "hm. sure.",
+  "Capivara tranquila": "Chill capybara",
+  "tá tudo bem, eu acho": "everything is fine, i think",
+  "Caveira": "Skull",
+  "morri kkkkk": "i am dead lol",
+  "Pombo": "Pigeon",
+  "cadê meu pão": "where is my bread",
+  "Pato": "Duck",
+  "Olhar de canto": "Side eye",
+  "eu vi isso aí": "i saw that",
+  "Batata triste": "Sad potato",
+  "sou só uma batata": "i am just a potato",
+  "Choque": "Shock",
+  "ELE FEZ O QUÊ": "HE DID WHAT",
+  "Gargalhada": "Laughing",
+  "KKKKKKKKKK": "LOOOOOOOL",
+  "De óculos escuros": "Sunglasses",
+  "nem suei": "did not even sweat",
+  "Joinha": "Thumbs up",
+  "confia": "trust me",
+  "Reações": "Reactions",
+  "Virar a mesa": "Table flip",
+  "perdi a ranqueada": "lost the ranked match",
+  "Desvirar a mesa": "Table unflip",
+  "calma, respira": "calm down, breathe",
+  "Sei lá": "Shrug",
+  "foi lag": "it was lag",
+  "Desaprovo": "Disapproval",
+  "eu esperava mais de você": "i expected more from you",
+  "Colocando os óculos": "Putting on shades",
+  "lide com isso": "deal with it",
+  "Me dá": "Gimme",
+  "me dá uma skin": "give me a skin",
+  "Saindo de fininho": "Walking away",
+  "indo fingir que sei jogar": "off to pretend i can play",
+  "Carinha marota": "Smirk",
+  "oi, sumido": "hey, stranger",
+  "Zoeira gamer": "Gamer banter",
+  "Erro 404": "Error 404",
+  "habilidade não encontrada": "skill not found",
+  "Expectativa e realidade": "Expectation vs reality",
+  "dormi às 4h": "slept at 4 am",
+  "Cérebro carregando": "Brain loading",
+  "pensando na jogada": "thinking about the play",
+  "Biblioteca cheia": "Full library",
+  "nada pra jogar": "nothing to play",
+  "Procura-se": "Wanted",
+  "time que não me carregue pro bronze": "a team that will not drag me to bronze",
+  "Fim de jogo": "Game over",
+  "a culpa foi do mouse": "it was the mouse",
+  "Avaliação": "Review",
+  "2.000 horas de jogo: é legalzinho": "2,000 hours played: it is okay",
+  "Plaquinhas": "Signs",
+  "Coelho com placa": "Bunny with a sign",
+  "aceita meu add": "accept my request",
+  "Protesto": "Protest",
+  "queremos mais promoção": "we want more sales",
+  "Aviso": "Notice",
+  "não alimente o noob": "do not feed the noob",
+  "Certificado": "Certificate",
+  "pior mira do servidor": "worst aim on the server",
   "♡ Prontos pra copiar": "♡ Ready to copy",
   "Escolha um estilo": "Pick a style",
   "Estilo": "Style",
@@ -2488,7 +2571,117 @@ const ART = {
 ⠀⠀⠀⣤⣄⢀⣴⣟⣵⠟⠁
 ⠀⠀⠀⠈⢻⣷⣝⠟⠁
 ⠀⢀⣀⣴⠟⠉⠻⣷⠀⠀⠀⠀⠀⣤
-⠀⠺⡿⠇`
+⠀⠺⡿⠇`,
+  judge: `⣿⣿⣿⠻⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠟⣿⣿⣿
+⣿⣿⣿⠀⠀⠉⠛⠿⣿⣿⡿⠿⠿⢿⣿⣿⠿⠛⠉⠀⠀⣿⣿⣿
+⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⣿
+⣿⣿⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢿⣿⣿
+⣿⣿⠇⠀⢀⣀⣀⡀⠀⣀⡀⠀⠀⢀⣀⣀⡀⠀⣀⡀⠀⠸⣿⣿
+⣿⣿⠀⠀⠈⠿⣿⣇⣀⠿⠁⠀⠀⠈⠿⣿⣇⣀⠿⠁⠀⠀⣿⣿
+⣿⣿⢠⣀⣀⣀⡀⠀⠀⠀⠀⣀⣀⠀⠀⠀⠀⢀⣀⣀⣀⡄⣿⣿
+⣿⣿⢀⣀⣀⣀⡅⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⢨⣀⣀⣀⡀⣿⣿
+⣿⣿⠈⠀⠀⠀⠀⠀⠠⠖⠋⠉⠉⠙⠲⠄⠀⠀⠀⠀⠀⠁⣿⣿
+⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣿`,
+  duck: `⣿⣿⣿⣿⣿⣿⣿⠿⠟⠛⠛⠻⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⡿⠋⠀⠀⠀⣀⣀⣀⣀⡀⠙⢿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⠁⠀⠀⠀⠀⠀⣼⡿⢯⠁⠀⠈⠿⢿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠻⠧⠔⠀⠀⠀⠀⠀⠀⠀⠉⠛⢿⣿
+⣿⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠙⠛⠛⠛⢛⣡⣴⣿
+⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠹⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢻⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢿⣿⣿⣿⣿⣿⣿
+⣿⣿⡟⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣿⣿⣿⣿⣿⣿`,
+  capy: `⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⡿⠛⠛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⠟⠀⠑⠀⠈⠉⠉⠉⠙⠛⠛⠿⠿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⠋⠀⠀⠀⠀⠀⠀⣤⣤⣀⡀⠀⠀⠀⠀⢀⡙⢿⣿
+⣿⣿⣿⡿⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⠃⠈⣿
+⣿⣿⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⠀⣿
+⣿⣿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⠓⠛⠉⠁⣸⣿
+⣿⡏⠀⠀⠀⠀⠘⠃⠀⠀⠀⠀⠀⠀⠀⢠⣤⣤⣴⣶⣾⣿⣿⣿
+⣿⠇⠀⠀⠛⠀⠀⠀⠀⢠⡄⠀⠀⠀⠀⠀⢻⣿⣿⣿⣿⣿⣿⣿
+⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢿⣿⣿⣿⣿⣿⣿`,
+  skull: `⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠛⠛⠛⠛⠛⠿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⠟⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠻⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⠋⠀⠀⠀⡀⠀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠙⣿⣿⣿⣿
+⣿⣿⣿⡏⠀⠀⣴⣿⣿⣷⡄⠀⠀⢠⣾⣿⣿⣦⠀⠀⢹⣿⣿⣿
+⣿⣿⣿⣇⠀⠘⣿⣿⣿⣿⡟⠀⠀⢻⣿⣿⣿⣿⠃⠀⣸⣿⣿⣿
+⣿⣿⣿⣿⣄⠀⠈⠛⠟⠋⠀⢀⡀⠀⠙⠻⠛⠁⠀⣠⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣦⡀⠀⠀⠀⠀⠾⠷⠀⠀⠀⠀⢀⣴⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣷⠀⠀⣀⠀⢀⡀⠀⣀⠀⠀⣾⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⠀⠀⣿⠀⢸⡇⠀⣿⠀⠀⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣶⣶⣿⣶⣾⣷⣶⣿⣶⣶⣿⣿⣿⣿⣿⣿⣿`,
+  shock: `⣿⣿⣿⣿⣿⣿⣿⡿⠛⠛⠉⠉⠉⠉⠛⠛⢿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⡿⠛⠉⠉⠛⠂⠀⠀⠀⠀⠐⠛⠉⠉⠛⢿⣿⣿⣿⣿
+⣿⣿⣿⠏⠀⣠⣶⣶⣶⣄⠀⠀⠀⠀⣠⣶⣶⣶⣄⠀⠹⣿⣿⣿
+⣿⣿⡏⠀⠀⣿⣏⠀⣹⣿⠀⠀⠀⠀⣿⣏⠀⣹⣿⠀⠀⢹⣿⣿
+⣿⣿⠀⠀⠀⠙⠿⠿⠿⠋⠀⠀⠀⠀⠙⠿⠿⠿⠋⠀⠀⠀⣿⣿
+⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⢀⣤⣤⡀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿
+⣿⣿⣇⠀⠀⠀⠀⠀⠀⢠⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⣸⣿⣿
+⣿⣿⣿⣆⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⣰⣿⣿⣿
+⣿⣿⣿⣿⣷⣄⡀⠀⠀⠀⠻⣿⣿⠟⠀⠀⠀⢀⣠⣾⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣶⣤⣤⣀⣀⣀⣀⣤⣤⣶⣿⣿⣿⣿⣿⣿⣿`,
+  laugh: `⣿⣿⣿⣿⣿⣿⣿⠿⠛⠛⠉⠉⠉⠉⠛⠛⠿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⡿⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⢿⣿⣿⣿⣿
+⣿⣿⣿⠏⠀⢀⣀⣀⣀⠀⠀⠀⠀⠀⠀⣀⣀⣀⡀⠀⠹⣿⣿⣿
+⣿⣿⡏⠀⣰⠟⠉⠈⠙⢷⡀⠀⠀⢀⡾⠋⠁⠉⠻⣆⠀⢹⣿⣿
+⣿⣿⠀⠀⠉⠀⠀⠀⠀⠈⠁⠀⠀⠈⠁⠀⠀⠀⠀⠉⠀⠀⣿⣿
+⣿⣿⠀⠀⠀⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⠀⠀⠀⣿⣿
+⣿⣿⣇⠀⠀⠹⣏⣉⣉⣉⣉⣉⣉⣉⣉⣉⣉⣹⠏⠀⠀⣸⣿⣿
+⣿⣿⣿⣆⠀⠀⠙⠿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠋⠀⠀⣰⣿⣿⣿
+⣿⣿⣿⣿⣷⣄⡀⠀⠈⠉⠁⠀⠀⠈⠉⠁⠀⢀⣠⣾⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣶⣤⣤⣀⣀⣀⣀⣤⣤⣶⣿⣿⣿⣿⣿⣿⣿`,
+  eyes: `⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⠿⠛⠛⠻⢿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠛⠻⢿⣿⣿⣿
+⣿⣿⠋⠀⠀⠀⢀⣴⣶⣮⣿⣿⣿⣿⠋⠀⠀⠀⢀⣴⣶⣮⣿⣿
+⡿⠁⠀⠀⠀⠀⣾⣿⣧⣤⣷⢻⡿⠁⠀⠀⠀⠀⣾⣿⣧⣤⣷⢻
+⣷⡀⠀⠀⠀⠀⠹⣿⣿⣿⢯⣿⣷⡀⠀⠀⠀⠀⠹⣿⣿⣿⢯⣿
+⣿⣿⣦⣀⠀⠀⠀⠈⣉⣵⣿⣿⣿⣿⣦⣀⠀⠀⠀⠈⣉⣵⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿`,
+  potato: `⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠿⠿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⡿⠛⠉⠀⢀⡀⠀⠀⠀⠙⢻⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⠟⠀⠀⠀⠀⠈⠁⠀⠀⠀⠀⠀⠹⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⠋⠀⠀⣠⢄⠀⠀⠀⠀⢀⡤⡀⠀⠀⠹⣿⣿⣿⣿
+⣿⣿⣿⡿⠁⠀⠀⠘⢿⡾⠃⠀⠀⠀⠻⣷⠟⠀⠀⠀⢻⣿⣿⣿
+⣿⣿⣿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠰⠆⠀⠘⣿⣿⣿
+⣿⣿⡏⠀⠀⣤⠀⠀⠀⢠⡞⠋⠉⠛⣦⠀⠀⠀⠀⠀⠀⣿⣿⣿
+⣿⣿⣧⠀⠀⠀⢀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠶⠀⠀⢠⣿⣿⣿
+⣿⣿⣿⣦⡀⠀⠈⠁⠀⠀⠀⠀⠀⠀⠀⠶⠀⠀⠀⣠⣾⣿⣿⣿
+⣿⣿⣿⣿⣿⣷⣦⣤⣀⣀⣀⣀⣀⣀⣀⣠⣤⣴⣾⣿⣿⣿⣿⣿`,
+  shades: `⣿⣿⣿⣿⣿⣿⣿⠿⠛⠛⠉⠉⠉⠉⠛⠛⠿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⡿⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⢿⣿⣿⣿⣿
+⣿⣿⣿⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠹⣿⣿⣿
+⣿⣿⡟⢻⣿⣿⣿⣿⣿⣿⣿⠛⠛⣿⣿⣿⣿⣿⣿⣿⡟⢻⣿⣿
+⣿⣿⠀⠀⢻⡿⣫⣾⣿⣿⡿⠀⠀⢿⣿⢟⣵⣿⣿⡟⠀⠀⣿⣿
+⣿⣿⠀⠀⠈⠛⠛⠛⠛⠛⠃⠀⠀⠘⠛⠛⠛⠛⠛⠁⠀⠀⣿⣿
+⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⡄⠀⠀⠀⣸⣿⣿
+⣿⣿⣿⣆⠀⠀⠀⠀⠶⣤⣤⣀⣀⣤⣴⠾⠋⠀⠀⠀⣰⣿⣿⣿
+⣿⣿⣿⣿⣷⣄⡀⠀⠀⠀⠀⠉⠉⠀⠀⠀⠀⢀⣠⣾⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣶⣤⣤⣀⣀⣀⣀⣤⣤⣶⣿⣿⣿⣿⣿⣿⣿`,
+  thumb: `⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⢹⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡏⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⡟⠀⠀⠀⠀⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⠛⠛⠛⠛⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢿⣿
+⣿⣿⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⠀⠀⠠⠤⠤⠤⠤⠤⠤⢤⣿⣿
+⣿⣿⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⣀⣀⣀⡀⣠⣿⣿
+⣿⣿⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣿⣿⣿
+⣿⣿⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⠀⠀⠀⠒⠒⠒⠒⢲⣾⣿⣿⣿
+⣿⣿⣤⣤⣤⣤⣿⣿⣶⣦⣤⣤⣤⣤⣤⣤⣤⣤⣤⣾⣿⣿⣿⣿`,
+  pigeon: `⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠿⠿⢿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠋⠀⠀⣀⣄⡀⠙⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠿⡤⠇⠀⠉⠛⣻⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⠀⠀⠀⠀⠀⠀⠀⣶⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠁⠀⠀⠒⠦⠤⠤⠖⠃⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⠟⠋⠁⠀⠀⠀⠀⠀⢀⡄⠀⠀⠀⠀⣿⣿⣿⣿⣿
+⣿⣿⠟⠋⠀⠀⣄⡀⠀⠀⢀⣠⠴⠋⠀⠀⠀⠀⣸⣿⣿⣿⣿⣿
+⣿⣅⣀⡀⠀⠀⠀⠉⠉⠉⠉⠀⠀⠀⠀⠀⢀⣼⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣶⣦⣤⣀⣀⣀⡀⢀⣠⡄⢰⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⢸⣿⡇⢸⣿⣿⣿⣿⣿⣿⣿⣿`
 };
 
 /* Cada estilo: nome e modelos. Cada modelo: nome, frase, letra (LETTERS), arte com {t} no lugar da frase
@@ -2558,10 +2751,64 @@ const PRESETS = {
     [t("Aniversário"), t("feliz aniversário"), "script", "☆*:.｡.o(≧▽≦)o.｡.:*☆\n{t}\n♡ ✧ ♡ ✧ ♡ ✧ ♡"]
   ]]
 };
-const MODELS = Object.entries(PRESETS).flatMap(([style, [, items]]) => items.map(([name, phrase, font, frame, art], i) =>
+/* Memes: mesmo formato dos modelos. */
+const MEMES = {
+  faces: [t("Carinhas em pontinhos"), [
+    [t("Gato julgando"), t("hm. sei."), "normal", "{t}", "judge"],
+    [t("Capivara tranquila"), t("tá tudo bem, eu acho"), "normal", "{t}", "capy"],
+    [t("Caveira"), t("morri kkkkk"), "normal", "{t}", "skull"],
+    [t("Pombo"), t("cadê meu pão"), "normal", "{t}", "pigeon"],
+    [t("Pato"), t("quack."), "normal", "{t}", "duck"],
+    [t("Olhar de canto"), t("eu vi isso aí"), "normal", "{t}", "eyes"],
+    [t("Batata triste"), t("sou só uma batata"), "normal", "{t}", "potato"],
+    [t("Choque"), t("ELE FEZ O QUÊ"), "normal", "{t}", "shock"],
+    [t("Gargalhada"), t("KKKKKKKKKK"), "normal", "{t}", "laugh"],
+    [t("De óculos escuros"), t("nem suei"), "normal", "{t}", "shades"],
+    [t("Joinha"), t("confia"), "normal", "{t}", "thumb"]
+  ]],
+  react: [t("Reações"), [
+    [t("Virar a mesa"), t("perdi a ranqueada"), "normal", "(╯°□°)╯︵ ┻━┻\n{t}"],
+    [t("Desvirar a mesa"), t("calma, respira"), "normal", "┬─┬ノ( º _ ºノ)\n{t}"],
+    [t("Sei lá"), t("foi lag"), "normal", "¯\\_(ツ)_/¯\n{t}"],
+    [t("Desaprovo"), t("eu esperava mais de você"), "normal", "ಠ_ಠ\n{t}"],
+    [t("Colocando os óculos"), t("lide com isso"), "normal", "(•_•)\n( •_•)>⌐■-■\n(⌐■_■)\n{t}"],
+    [t("Me dá"), t("me dá uma skin"), "normal", "༼ つ ◕_◕ ༽つ\n{t}"],
+    [t("Saindo de fininho"), t("indo fingir que sei jogar"), "normal", "ᕕ( ᐛ )ᕗ\n{t}"],
+    [t("Carinha marota"), t("oi, sumido"), "normal", "( ͡° ͜ʖ ͡°)\n{t}"]
+  ]],
+  banter: [t("Zoeira gamer"), [
+    [t("Erro 404"), t("habilidade não encontrada"), "normal", "⚠ ERROR 404\n{t}"],
+    [t("Expectativa e realidade"), t("dormi às 4h"), "normal", t("☑ só mais uma partida\n☒ {t}")],
+    [t("Cérebro carregando"), t("pensando na jogada"), "normal", "🧠 ▰▱▱▱▱▱▱▱▱▱ 3%\n{t}"],
+    [t("Biblioteca cheia"), t("nada pra jogar"), "normal", t("247 jogos na biblioteca\n(－‸ლ) {t}")],
+    [t("Procura-se"), t("time que não me carregue pro bronze"), "normal", t("┌── PROCURA-SE ──┐\n{t}\n└── recompensa: +rep ──┘")],
+    [t("Fim de jogo"), t("a culpa foi do mouse"), "normal", t("▓▓ GAME OVER ▓▓\n{t}\n▶ continuar? 9… 8… 7…")],
+    [t("Avaliação"), t("2.000 horas de jogo: é legalzinho"), "normal", "👎 ☆☆☆☆☆\n{t}"]
+  ]],
+  signs: [t("Plaquinhas"), [
+    [t("Coelho com placa"), t("aceita meu add"), "normal", "┏━━━━━━━━━━━┓\n⠀{t}\n┗━━━━━━━━━━━┛\n⠀(\\__/) ||\n⠀(•ㅅ•) ||\n⠀/⠀⠀ づ"],
+    [t("Protesto"), t("queremos mais promoção"), "normal", "\\o/ ⠀\\o/ ⠀\\o/\n「 {t} 」\n⠀|⠀⠀⠀|⠀⠀⠀|\n/ \\⠀ / \\⠀ / \\"],
+    [t("Aviso"), t("não alimente o noob"), "normal", "╔═ ⚠ ⚠ ⚠ ═╗\n{t}\n╚═ ⚠ ⚠ ⚠ ═╝"],
+    [t("Certificado"), t("pior mira do servidor"), "normal", t("══ ★ CERTIFICADO ★ ══\n{t}\n══ ✍ assinado: eu ══")]
+  ]],
+  mine: [t("Meus memes"), []]
+};
+/* As duas abas usam a mesma galeria, com grupos diferentes. */
+const GROUPS = { "tab-presets": PRESETS, "tab-memes": MEMES };
+const MODELS = Object.values(GROUPS).flatMap(Object.entries).flatMap(([style, [, items]]) => items.map(([name, phrase, font, frame, art], i) =>
   ({ id: `${style}-${i}`, style, name, phrase, font, base: art ? `${ART[art]}\n${frame}` : frame })));
 const SYMBOLS = [..."✦✧⋆★☆♡♥☾☽✟†❦❄♪ツ─·"];
 const MARK = "{t}";
+
+const MAX_MINE = 60;
+
+/* Volta ao estilo e ao modelo que estavam abertos, se ainda existirem. */
+function pickSaved(saved, mine) {
+  const result = {};
+  if (Object.values(GROUPS).some(group => Object.hasOwn(group, saved.style))) result.style = saved.style;
+  if ([...MODELS, ...mine].some(model => model.id === saved.current)) result.current = saved.current;
+  return result;
+}
 
 /* As edições ficam guardadas por modelo; os originais nunca mudam. */
 function loadGallery() {
@@ -2569,22 +2816,31 @@ function loadGallery() {
   try { saved = JSON.parse(localStorage.getItem(`${STORE}-presets`)) || {}; } catch { /* sem dados salvos */ }
   const drafts = Object.entries(saved.drafts || {}).filter(([id, draft]) => MODELS.some(model => model.id === id) &&
     typeof draft?.base === "string" && typeof draft.phrase === "string" && Object.hasOwn(LETTERS, draft.font));
-  return {
-    style: Object.hasOwn(PRESETS, saved.style) ? saved.style : "all",
-    current: MODELS.some(model => model.id === saved.current) ? saved.current : MODELS[0].id,
-    drafts: Object.fromEntries(drafts)
-  };
+  const mine = (Array.isArray(saved.mine) ? saved.mine : [])
+    .filter(item => /^mine-\d+$/.test(item?.id) && typeof item.base === "string").slice(0, MAX_MINE);
+  return { tab: "tab-presets", style: "all", current: MODELS[0].id, ...pickSaved(saved, mine), drafts: Object.fromEntries(drafts), mine };
 }
 const gallery = loadGallery();
-const currentModel = () => MODELS.find(model => model.id === gallery.current);
+const allModels = () => [...MODELS, ...gallery.mine.map((item, i) => ({ ...item, style: "mine", name: t("Meu meme {0}", i + 1) }))];
+const currentModel = () => allModels().find(model => model.id === gallery.current);
 const currentDraft = () => gallery.drafts[gallery.current] || currentModel();
-const fillModel = ({ base, phrase, font }) => base.replace(MARK, () => changeLetters(phrase, font));
+const isMine = model => model.style === "mine";
+/* Os memes colados não têm frase separada: o texto é usado como veio. */
+const fillModel = ({ base, phrase, font }) => font ? base.replace(MARK, () => changeLetters(phrase, font)) : base;
 
 function saveGallery() {
   try { localStorage.setItem(`${STORE}-presets`, JSON.stringify(gallery)); } catch { /* segue sem salvar */ }
 }
 
 function changeDraft(changes) {
+  const own = gallery.mine.find(item => item.id === gallery.current);
+  if (own) {
+    own.base = changes.base;
+    saveGallery();
+    renderEditor();
+    renderPresets();
+    return;
+  }
   const { base, phrase, font } = currentDraft();
   const isNew = !gallery.drafts[gallery.current];
   gallery.drafts[gallery.current] = { base, phrase, font, ...changes };
@@ -2596,6 +2852,7 @@ function changeDraft(changes) {
 /* Descobre onde a frase ficou depois de uma edição livre: antes ou depois dela, o resto não mudou. */
 function readFreeText(value) {
   const draft = currentDraft();
+  if (!draft.font) return value;
   const [before, after] = draft.base.split(MARK);
   if (after === undefined) return value;
   const words = changeLetters(draft.phrase, draft.font);
@@ -2608,14 +2865,18 @@ function renderEditor() {
   const draft = currentDraft();
   const value = fillModel(draft);
   const text = keepSpaces(value);
-  const lost = !draft.base.includes(MARK);
+  const own = isMine(currentModel());
+  const lost = !own && !draft.base.includes(MARK);
   $("pName").textContent = currentModel().name;
   if ($("pText").value !== value) $("pText").value = value;
-  if ($("pPhrase").value !== draft.phrase) $("pPhrase").value = draft.phrase;
-  $("pFont").value = draft.font;
+  $("pWords").hidden = own;
+  $("pTextLabel").textContent = own ? t("Cole ou escreva seu meme aqui") : t("Ou edite tudo à vontade");
+  if (!own && $("pPhrase").value !== draft.phrase) $("pPhrase").value = draft.phrase;
+  if (!own) $("pFont").value = draft.font;
   $("pPhrase").disabled = $("pFont").disabled = lost;
   $("pLost").hidden = !lost;
-  $("pReset").disabled = !gallery.drafts[gallery.current];
+  $("pReset").textContent = own ? t("Excluir") : t("Voltar ao original");
+  $("pReset").disabled = !own && !gallery.drafts[gallery.current];
   const bytes = new TextEncoder().encode(text).length;
   $("pChars").textContent = [...text].length;
   $("pBytes").textContent = bytes;
@@ -2632,7 +2893,7 @@ function openModel(id) {
   renderPresets();
   // No celular, rola até o editor sem abrir o teclado por cima dele.
   if (matchMedia("(max-width: 860px)").matches) $("pEditor").scrollIntoView();
-  else $(currentDraft().base.includes(MARK) ? "pPhrase" : "pText").focus({ preventScroll: true });
+  else $(!isMine(currentModel()) && currentDraft().base.includes(MARK) ? "pPhrase" : "pText").focus({ preventScroll: true });
 }
 
 async function copyModel(model, copyButton) {
@@ -2648,11 +2909,13 @@ function presetCard(model) {
   card.className = "preset";
   card.classList.toggle("current", model.id === gallery.current);
   const art = document.createElement("pre");
-  art.textContent = keepSpaces(fillModel(model));
+  art.textContent = keepSpaces(fillModel(model)) || t("Vazio: cole na caixa de edição.");
+  card.classList.toggle("empty", !model.base);
   const name = document.createElement("h4");
   name.textContent = model.name;
   const copy = button(t("Copiar"), () => copyModel(model, copy));
   const edit = button(gallery.drafts[model.id] ? t("Continuar") : t("Editar"), () => openModel(model.id));
+  copy.disabled = !model.base.trim();
   copy.setAttribute("aria-describedby", name.id = `name-${model.id}`);
   edit.setAttribute("aria-describedby", name.id);
   const bar = document.createElement("footer");
@@ -2663,15 +2926,19 @@ function presetCard(model) {
 
 function renderPresets() {
   const pick = style => { gallery.style = style; saveGallery(); renderPresets(); $("pList").scrollTop = 0; };
-  const styles = [["all", [t("Todos")]], ...Object.entries(PRESETS)];
-  replaceButtons($("pStyles"), styles.map(([key, [name]]) => button(name, () => pick(key), gallery.style === key)));
+  const group = GROUPS[gallery.tab];
+  const shown = Object.hasOwn(group, gallery.style) ? gallery.style : "all";
+  const styles = [["all", [t("Todos")]], ...Object.entries(group)];
+  $("pMine").hidden = gallery.tab !== "tab-memes";
+  $("pPaste").disabled = gallery.mine.length >= MAX_MINE;
+  replaceButtons($("pStyles"), styles.map(([key, [name]]) => button(name, () => pick(key), shown === key)));
   const top = $("pList").scrollTop;
-  $("pList").replaceChildren(...Object.entries(PRESETS)
-    .filter(([style]) => gallery.style === "all" || gallery.style === style)
+  $("pList").replaceChildren(...Object.entries(group)
+    .filter(([style]) => shown === "all" ? style !== "mine" || gallery.mine.length : shown === style)
     .flatMap(([style, [name]]) => {
       const title = document.createElement("h3");
       title.textContent = `⋆ ${name}`;
-      return [title, ...MODELS.filter(model => model.style === style).map(presetCard)];
+      return [title, ...allModels().filter(model => model.style === style).map(presetCard)];
     }));
   $("pList").scrollTop = top;
 }
@@ -2687,15 +2954,32 @@ $("pSymbols").append(...SYMBOLS.map(symbol => button(symbol, () => {
   changeDraft({ base: readFreeText(field.value) });
 })));
 $("pReset").addEventListener("click", () => {
-  delete gallery.drafts[gallery.current];
+  if (isMine(currentModel())) {
+    if (currentModel().base && !confirm(t("Excluir este meme da sua coleção?"))) return;
+    gallery.mine = gallery.mine.filter(item => item.id !== gallery.current);
+    gallery.current = gallery.mine.at(-1)?.id || MODELS.find(model => Object.hasOwn(MEMES, model.style)).id;
+  } else delete gallery.drafts[gallery.current];
   saveGallery();
   renderEditor();
   renderPresets();
 });
+$("pPaste").addEventListener("click", () => {
+  let own = gallery.mine.find(item => !item.base); // reaproveita um que ficou vazio
+  if (!own) gallery.mine.push(own = { id: `mine-${Date.now()}`, base: "" });
+  gallery.style = "mine";
+  openModel(own.id);
+  $("pText").focus({ preventScroll: true });
+});
+/* Abre a galeria com os grupos da aba e um modelo que pertença a ela. */
+function showGallery(tab) {
+  gallery.tab = tab;
+  const belongs = model => Object.hasOwn(GROUPS[tab], model.style);
+  if (!belongs(currentModel())) gallery.current = allModels().find(belongs).id;
+  renderEditor();
+  renderPresets();
+}
 $("pCopy").addEventListener("click", () => copyText(keepSpaces($("pText").value), $("pStatus")));
 $("pDownload").addEventListener("click", () => downloadText(keepSpaces($("pText").value), $("pStatus")));
-renderEditor();
-renderPresets();
 
 /* ---------- Rastro de glitter ---------- */
 
@@ -2732,15 +3016,18 @@ addEventListener("pointermove", ({ clientX: x, clientY: y, pointerType }) => {
 
 /* ---------- Abas ---------- */
 
-const HASHES = { "tab-text": "#texto", "tab-presets": "#prontos" };
+const HASHES = { "tab-text": "#texto", "tab-presets": "#prontos", "tab-memes": "#memes" };
 const views = [...$("views").children];
 function openView(tab) {
   for (const item of views) {
     const active = item === tab;
     item.setAttribute("aria-selected", active);
     item.tabIndex = active ? 0 : -1;
-    $(item.getAttribute("aria-controls")).hidden = !active;
   }
+  const panel = tab.getAttribute("aria-controls");
+  for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== panel;
+  $(panel).setAttribute("aria-labelledby", tab.id);
+  if (GROUPS[tab.id]) showGallery(tab.id);
 }
 for (const tab of views) {
   tab.addEventListener("click", () => {
