@@ -210,7 +210,7 @@
   }
   @media (max-width: 860px) {
     .view, .gallery { grid-template-columns: minmax(0, 1fr); }
-    .views { display: grid; grid-template-columns: 1fr 1fr; }
+    .views { flex-wrap: wrap; }
     #pEditor { scroll-margin-top: 10px; }
     /* No celular, mostra o título e a personagem em vez de encolher o banner inteiro. */
     .strip { flex-direction: column; text-align: center; }
@@ -261,7 +261,6 @@
     <button id="tab-emotes" type="button" role="tab" aria-controls="view-emotes">✦ Com emoticons</button>
     <button id="tab-text" type="button" role="tab" aria-controls="view-text">⋆ Só texto e símbolos</button>
     <button id="tab-presets" type="button" role="tab" aria-controls="view-presets">♡ Prontos pra copiar</button>
-    <button id="tab-memes" type="button" role="tab" aria-controls="view-presets">ツ Memes</button>
   </div>
   <div id="view-emotes" class="view" role="tabpanel" aria-labelledby="tab-emotes">
   <div id="cards" class="controls">
@@ -2793,9 +2792,8 @@ const MEMES = {
   ]],
   mine: [t("Meus memes"), []]
 };
-/* As duas abas usam a mesma galeria, com grupos diferentes. */
-const GROUPS = { "tab-presets": PRESETS, "tab-memes": MEMES };
-const MODELS = Object.values(GROUPS).flatMap(Object.entries).flatMap(([style, [, items]]) => items.map(([name, phrase, font, frame, art], i) =>
+const GROUPS = { ...PRESETS, ...MEMES };
+const MODELS = Object.entries(GROUPS).flatMap(([style, [, items]]) => items.map(([name, phrase, font, frame, art], i) =>
   ({ id: `${style}-${i}`, style, name, phrase, font, base: art ? `${ART[art]}\n${frame}` : frame })));
 const SYMBOLS = [..."✦✧⋆★☆♡♥☾☽✟†❦❄♪ツ─·"];
 const MARK = "{t}";
@@ -2805,7 +2803,7 @@ const MAX_MINE = 60;
 /* Volta ao estilo e ao modelo que estavam abertos, se ainda existirem. */
 function pickSaved(saved, mine) {
   const result = {};
-  if (Object.values(GROUPS).some(group => Object.hasOwn(group, saved.style))) result.style = saved.style;
+  if (saved.style === "memes" || Object.hasOwn(PRESETS, saved.style)) result.style = saved.style;
   if ([...MODELS, ...mine].some(model => model.id === saved.current)) result.current = saved.current;
   return result;
 }
@@ -2818,7 +2816,7 @@ function loadGallery() {
     typeof draft?.base === "string" && typeof draft.phrase === "string" && Object.hasOwn(LETTERS, draft.font));
   const mine = (Array.isArray(saved.mine) ? saved.mine : [])
     .filter(item => /^mine-\d+$/.test(item?.id) && typeof item.base === "string").slice(0, MAX_MINE);
-  return { tab: "tab-presets", style: "all", current: MODELS[0].id, ...pickSaved(saved, mine), drafts: Object.fromEntries(drafts), mine };
+  return { style: "all", current: MODELS[0].id, ...pickSaved(saved, mine), drafts: Object.fromEntries(drafts), mine };
 }
 const gallery = loadGallery();
 const allModels = () => [...MODELS, ...gallery.mine.map((item, i) => ({ ...item, style: "mine", name: t("Meu meme {0}", i + 1) }))];
@@ -2926,15 +2924,15 @@ function presetCard(model) {
 
 function renderPresets() {
   const pick = style => { gallery.style = style; saveGallery(); renderPresets(); $("pList").scrollTop = 0; };
-  const group = GROUPS[gallery.tab];
-  const shown = Object.hasOwn(group, gallery.style) ? gallery.style : "all";
-  const styles = [["all", [t("Todos")]], ...Object.entries(group)];
-  $("pMine").hidden = gallery.tab !== "tab-memes";
+  const { style: shown } = gallery;
+  const styles = [["all", [t("Todos")]], ...Object.entries(PRESETS), ["memes", ["Memes"]]];
+  $("pMine").hidden = shown !== "memes";
   $("pPaste").disabled = gallery.mine.length >= MAX_MINE;
   replaceButtons($("pStyles"), styles.map(([key, [name]]) => button(name, () => pick(key), shown === key)));
   const top = $("pList").scrollTop;
-  $("pList").replaceChildren(...Object.entries(group)
-    .filter(([style]) => shown === "all" ? style !== "mine" || gallery.mine.length : shown === style)
+  $("pList").replaceChildren(...Object.entries(GROUPS)
+    .filter(([style]) => style !== "mine" || gallery.mine.length)
+    .filter(([style]) => shown === "all" || shown === (Object.hasOwn(MEMES, style) ? "memes" : style))
     .flatMap(([style, [name]]) => {
       const title = document.createElement("h3");
       title.textContent = `⋆ ${name}`;
@@ -2966,20 +2964,15 @@ $("pReset").addEventListener("click", () => {
 $("pPaste").addEventListener("click", () => {
   let own = gallery.mine.find(item => !item.base); // reaproveita um que ficou vazio
   if (!own) gallery.mine.push(own = { id: `mine-${Date.now()}`, base: "" });
-  gallery.style = "mine";
   openModel(own.id);
+  $("pList").querySelector(".current").scrollIntoView({ block: "nearest" });
   $("pText").focus({ preventScroll: true });
 });
-/* Abre a galeria com os grupos da aba e um modelo que pertença a ela. */
-function showGallery(tab) {
-  gallery.tab = tab;
-  const belongs = model => Object.hasOwn(GROUPS[tab], model.style);
-  if (!belongs(currentModel())) gallery.current = allModels().find(belongs).id;
-  renderEditor();
-  renderPresets();
-}
 $("pCopy").addEventListener("click", () => copyText(keepSpaces($("pText").value), $("pStatus")));
 $("pDownload").addEventListener("click", () => downloadText(keepSpaces($("pText").value), $("pStatus")));
+if (location.hash === "#memes") gallery.style = "memes"; // atalho direto para os memes
+renderEditor();
+renderPresets();
 
 /* ---------- Rastro de glitter ---------- */
 
@@ -3016,7 +3009,7 @@ addEventListener("pointermove", ({ clientX: x, clientY: y, pointerType }) => {
 
 /* ---------- Abas ---------- */
 
-const HASHES = { "tab-text": "#texto", "tab-presets": "#prontos", "tab-memes": "#memes" };
+const HASHES = { "tab-text": "#texto", "tab-presets": "#prontos" };
 const views = [...$("views").children];
 function openView(tab) {
   for (const item of views) {
@@ -3026,8 +3019,6 @@ function openView(tab) {
   }
   const panel = tab.getAttribute("aria-controls");
   for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== panel;
-  $(panel).setAttribute("aria-labelledby", tab.id);
-  if (GROUPS[tab.id]) showGallery(tab.id);
 }
 for (const tab of views) {
   tab.addEventListener("click", () => {
@@ -3042,7 +3033,7 @@ for (const tab of views) {
     other.focus();
   });
 }
-openView($(Object.keys(HASHES).find(id => HASHES[id] === location.hash) || "tab-emotes"));
+openView($(Object.keys(HASHES).find(id => HASHES[id] === location.hash) || (location.hash === "#memes" && "tab-presets") || "tab-emotes"));
 </script>
 </body>
 </html>
